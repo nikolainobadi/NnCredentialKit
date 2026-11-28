@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NnCredentialKit is a Swift Package providing authentication workflows for iOS apps (iOS 16+): email/password sign-up, Apple Sign-In, Google Sign-In, account linking, reauthentication, and account deletion with Firebase integration. For API details, consult the `NnCredentialKit` skill in `Skills/nn-credential-kit` (see **API documentation** below); for test conventions, the `swift-unit-tests` skill is the authority.
+NnCredentialKit is a Swift Package providing authentication workflows for iOS apps (iOS 16+): email/password sign-up, Apple Sign-In, Google Sign-In, account linking, reauthentication, and account deletion with Firebase integration. For API details, consult the `nn-credential-kit` skill in `Skills/nn-credential-kit` (see **API documentation** below); for test conventions, the `swift-unit-tests` skill is the authority.
 
 ## Build & Test Policy
 
@@ -27,7 +27,7 @@ GitHub Actions runs tests on an iPhone simulator with a pinned Xcode version (se
 
 ## API documentation lives in this repo
 
-The published `NnCredentialKit` skill — the API reference consumers install — is checked in at
+The published `nn-credential-kit` skill — the API reference consumers install — is checked in at
 `Skills/nn-credential-kit`. It is not a copy of something maintained elsewhere; this is the source.
 It is served to Claude Code by the public `nn-swift-skills` marketplace as a `git-subdir` source
 pinned to a release tag.

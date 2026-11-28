@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+## [3.3.2] - 2026-11-28
+### Changed
+- Renamed the API reference plugin and skill from `NnCredentialKit` to `nn-credential-kit` and moved them to `Skills/nn-credential-kit`; update references to the old name or path (breaking)
+
 ## [3.3.1] - 2026-11-11
 ### Added
 - `NnCredentialKit` API reference skill in `Skills/NnCredentialKit`, covering core models and delegates, authentication workflows, and Apple and Google sign-in providers
@@ -90,7 +94,8 @@
 - Comprehensive error handling with CredentialError types
 - Alert handler for user-friendly error messages
 
-[Unreleased]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.1...HEAD
+[Unreleased]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.2...HEAD
+[3.3.2]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.1...3.3.2
 [3.3.1]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.0...3.3.1
 [3.3.0]: https://github.com/nikolainobadi/NnCredentialKit/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/nikolainobadi/NnCredentialKit/compare/v3.1.0...v3.2.0
