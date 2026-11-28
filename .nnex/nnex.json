@@ -8,7 +8,7 @@
       "name" : "NnCredentialKit",
       "path" : ".",
       "skills" : [
-        "Skills/NnCredentialKit"
+        "Skills/nn-credential-kit"
       ],
       "targetType" : "library"
     }

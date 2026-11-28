@@ -1,5 +1,5 @@
 ---
-name: NnCredentialKit
+name: nn-credential-kit
 description: NnCredentialKit Swift API reference for iOS authentication workflows (sign-up, social login, account linking, reauthentication, account deletion) with Firebase integration. USE WHEN implementing Firebase auth, Apple Sign-In, Google Sign-In, account linking UI, reauthentication flows, account deletion, credential management, NnCredentialKit.
 user-invocable: true
 ---
