@@ -8,7 +8,6 @@ final class CredentialAlertHandler {
     }
 }
 
-
 // MARK: - Alerts
 extension CredentialAlertHandler: CredentialAlerts {
     /// Returns `nil` if the user cancels.
@@ -57,7 +56,6 @@ extension CredentialAlertHandler: CredentialAlerts {
     }
 }
 
-
 // MARK: - Private Methods
 private extension CredentialAlertHandler {
     /// Completes with `nil` on cancel or an empty password.
@@ -105,7 +103,6 @@ private extension CredentialAlertHandler {
         alertController.presentOnTopVC()
     }
 }
-
 
 // MARK: - Extension Dependencies
 fileprivate extension UITextField {

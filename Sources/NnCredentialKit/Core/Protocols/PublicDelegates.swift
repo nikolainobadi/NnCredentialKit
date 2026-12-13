@@ -20,7 +20,6 @@ public protocol AccountLinkDelegate: ReauthenticationDelegate {
     func unlinkProvider(_ type: AuthProviderType) async -> AccountCredentialResult
 }
 
-
 // MARK: - AccountLinkButtonDelegate
 public struct AccountLinkButtonDelegate: Sendable {
     private let provider: AuthProvider

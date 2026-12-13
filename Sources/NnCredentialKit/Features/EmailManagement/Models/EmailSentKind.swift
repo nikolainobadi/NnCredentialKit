@@ -6,7 +6,6 @@ public enum EmailSentKind: Sendable, Equatable, Identifiable {
     case emailChange(newEmail: String)
 }
 
-
 // MARK: - Helpers
 public extension EmailSentKind {
     var id: String {

@@ -19,7 +19,6 @@ final class CredentialManager {
     }
 }
 
-
 // MARK: - CredentialTypeProvider
 extension CredentialManager: CredentialTypeProvider {
     func loadCredential(_ type: AuthProviderType) async throws -> CredentialType? {
@@ -31,7 +30,6 @@ extension CredentialManager: CredentialTypeProvider {
         }
     }
 }
-
 
 // MARK: - CredentialReauthenticationProvider
 extension CredentialManager: CredentialReauthenticationProvider {
@@ -50,7 +48,6 @@ extension CredentialManager: CredentialReauthenticationProvider {
         }
     }
 }
-
 
 // MARK: - Private Methods
 private extension CredentialManager {
@@ -98,7 +95,6 @@ private extension CredentialManager {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }
 }
-
 
 // MARK: - Dependencies
 @MainActor

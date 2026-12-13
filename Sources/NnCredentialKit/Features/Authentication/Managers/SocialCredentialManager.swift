@@ -17,7 +17,6 @@ public final class SocialCredentialManager {
     }
 }
 
-
 // MARK: - SocialCredentialProvider
 extension SocialCredentialManager: SocialCredentialProvider {
     /// Returns `nil` if the user cancels.

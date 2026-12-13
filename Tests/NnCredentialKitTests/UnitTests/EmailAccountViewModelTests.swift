@@ -59,7 +59,6 @@ struct EmailAccountViewModelTests {
     }
 }
 
-
 // MARK: - Validation Tests
 extension EmailAccountViewModelTests {
     @Test(arguments: [
@@ -105,7 +104,6 @@ extension EmailAccountViewModelTests {
         #expect(error == .noEmailAccount)
     }
 }
-
 
 // MARK: - Email Change Tests
 extension EmailAccountViewModelTests {
@@ -250,7 +248,6 @@ extension EmailAccountViewModelTests {
     }
 }
 
-
 // MARK: - Suggestion Tests
 extension EmailAccountViewModelTests {
     @Test
@@ -310,7 +307,6 @@ extension EmailAccountViewModelTests {
     }
 }
 
-
 // MARK: - Verification Tests
 extension EmailAccountViewModelTests {
     @Test
@@ -363,7 +359,6 @@ extension EmailAccountViewModelTests {
     }
 }
 
-
 // MARK: - Resend Tests
 extension EmailAccountViewModelTests {
     @Test
@@ -409,7 +404,6 @@ extension EmailAccountViewModelTests {
     }
 }
 
-
 // MARK: - Helpers
 private extension EmailAccountViewModelTests {
     func makeStatus(email: String = "tester@gmail.com", isVerified: Bool = false) -> EmailAccountStatus {
@@ -422,7 +416,6 @@ private extension EmailAccountViewModelTests {
         await sut.submitEmailChange()
     }
 }
-
 
 // MARK: - Mocks
 private extension EmailAccountViewModelTests {
@@ -478,7 +471,6 @@ private extension EmailAccountViewModelTests {
         func loadLinkedProviders() -> [AuthProvider] { [] }
     }
 }
-
 
 // MARK: - SUT
 private extension EmailAccountViewModelTests {

@@ -82,7 +82,6 @@ public final class EmailAccountViewModel {
     }
 }
 
-
 // MARK: - Init
 public extension EmailAccountViewModel {
     /// Initializes the view model with a delegate and the kit's default reauthentication flow.
@@ -104,7 +103,6 @@ public extension EmailAccountViewModel {
         self.init(delegate: delegate, reauthenticator: reauthenticator, pendingStore: pendingStore, resendCooldown: resendCooldown, emailSuggestion: emailSuggestion, debugEnabled: debugEnabled)
     }
 }
-
 
 // MARK: - DisplayData
 public extension EmailAccountViewModel {
@@ -135,7 +133,6 @@ public extension EmailAccountViewModel {
         return max(0, Int(resendAvailableAt.timeIntervalSince(date).rounded(.up)))
     }
 }
-
 
 // MARK: - Actions
 public extension EmailAccountViewModel {
@@ -243,7 +240,6 @@ public extension EmailAccountViewModel {
         sentEmail = nil
     }
 }
-
 
 // MARK: - Private Methods
 private extension EmailAccountViewModel {

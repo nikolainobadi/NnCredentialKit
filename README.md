@@ -1,6 +1,5 @@
 # NnCredentialKit
 
-
 ![Unit Tests](https://github.com/nikolainobadi/NnCredentialKit/actions/workflows/ci.yml/badge.svg)
 ![Swift](https://badgen.net/badge/swift/6.0%2B/purple)
 ![Platform](https://badgen.net/badge/platform/iOS%2017+/blue)

@@ -137,7 +137,6 @@ struct AccountLinkViewModelTests {
     }
 }
 
-
 // MARK: - Observation Tests
 extension AccountLinkViewModelTests {
     @Test
@@ -157,7 +156,6 @@ extension AccountLinkViewModelTests {
         #expect(observer.didChange)
     }
 }
-
 
 // MARK: - Button Display Tests
 extension AccountLinkViewModelTests {
@@ -203,7 +201,6 @@ extension AccountLinkViewModelTests {
     }
 }
 
-
 // MARK: - SUT
 private extension AccountLinkViewModelTests {
     func makeSUT(providers: [AuthProvider] = [], credentialType: CredentialType? = nil, firstResult: AccountCredentialResult = .success, secondResult: AccountCredentialResult = .success, throwProviderError: Bool = false, throwReauthError: Bool = false, preventUnlinkingLastProvider: Bool = false) -> (sut: AccountLinkViewModel, delegate: MockDelegate) {
@@ -216,7 +213,6 @@ private extension AccountLinkViewModelTests {
     }
 }
 
-
 // MARK: - Helpers
 private extension AccountLinkViewModelTests {
     func makeAuthProvider(_ type: AuthProviderType, email: String = "") -> AuthProvider {
@@ -227,7 +223,6 @@ private extension AccountLinkViewModelTests {
         return .emailPassword(email: email, password: password)
     }
 }
-
 
 // MARK: - Mocks
 private extension AccountLinkViewModelTests {

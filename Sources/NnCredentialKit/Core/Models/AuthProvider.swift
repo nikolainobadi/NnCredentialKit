@@ -17,7 +17,6 @@ public struct AuthProvider: Hashable, Sendable {
     }
 }
 
-
 // MARK: - Helpers
 extension AuthProvider {
     var isLinked: Bool {
@@ -35,7 +34,6 @@ extension AuthProvider {
         }
     }
 }
-
 
 // MARK: - Dependencies
 public enum AuthProviderType: String, CaseIterable, Sendable {

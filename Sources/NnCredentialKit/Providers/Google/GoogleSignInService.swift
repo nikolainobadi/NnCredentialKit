@@ -34,7 +34,6 @@ public extension GoogleSignInService {
     }
 }
 
-
 // MARK: - Private Methods
 private extension GoogleSignInService {
     func processSignInResult(_ result: GoogleSignInResult) -> GoogleCredentialInfo? {

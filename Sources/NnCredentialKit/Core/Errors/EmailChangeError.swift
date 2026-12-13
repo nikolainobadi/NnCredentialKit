@@ -14,7 +14,6 @@ public enum EmailChangeError: Error, Equatable {
     case reauthenticationStillRequired
 }
 
-
 // MARK: - Message
 public extension EmailChangeError {
     /// A message suitable for displaying to the user.

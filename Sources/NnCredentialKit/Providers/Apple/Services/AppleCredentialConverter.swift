@@ -28,7 +28,6 @@ struct AppleCredentialConverter: Sendable {
     }
 }
 
-
 // MARK: - Dependencies
 struct AppleAuthRawCredential: Sendable {
     let email: String?

@@ -23,7 +23,6 @@ public struct PendingEmailChangeStore: @unchecked Sendable {
     }
 }
 
-
 // MARK: - Actions
 public extension PendingEmailChangeStore {
     /// Stores `email` as the pending new address, replacing any earlier one.

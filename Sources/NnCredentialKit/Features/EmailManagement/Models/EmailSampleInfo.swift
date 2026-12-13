@@ -21,7 +21,6 @@ public struct EmailSampleInfo: Sendable, Equatable {
     }
 }
 
-
 // MARK: - Template
 public extension EmailSampleInfo {
     /// The parts of one email template shown in the sample card.

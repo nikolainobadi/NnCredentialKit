@@ -56,7 +56,6 @@ public struct EmailSentView: View {
     }
 }
 
-
 // MARK: - Subviews
 private extension EmailSentView {
     var header: some View {
@@ -185,7 +184,6 @@ private extension EmailSentView {
         )
     }
 }
-
 
 #if DEBUG
 // MARK: - Preview

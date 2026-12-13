@@ -109,7 +109,6 @@ public struct ChangeEmailView: View {
     }
 }
 
-
 // MARK: - Bindings
 private extension ChangeEmailView {
     var isSentSheetVisible: Bool {
@@ -138,7 +137,6 @@ private extension ChangeEmailView {
         )
     }
 }
-
 
 #if DEBUG
 // MARK: - Preview

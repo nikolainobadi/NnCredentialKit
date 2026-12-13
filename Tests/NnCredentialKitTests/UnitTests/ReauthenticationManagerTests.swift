@@ -66,7 +66,6 @@ struct ReauthenticationManagerTests {
     }
 }
 
-
 // MARK: - SUT
 private extension ReauthenticationManagerTests {
     func makeSUT(
@@ -82,7 +81,6 @@ private extension ReauthenticationManagerTests {
     }
 }
 
-
 // MARK: - Helpers
 private extension ReauthenticationManagerTests {
     func makeLinkedProviders(types: [AuthProviderType] = AuthProviderType.allCases) -> [AuthProvider] {
@@ -96,7 +94,6 @@ private extension ReauthenticationManagerTests {
         .emailPassword(email: email, password: password)
     }
 }
-
 
 // MARK: - Mocks
 private extension ReauthenticationManagerTests {

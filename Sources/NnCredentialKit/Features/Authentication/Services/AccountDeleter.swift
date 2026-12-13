@@ -17,7 +17,6 @@ public final class AccountDeleter {
     }
 }
 
-
 // MARK: - Init
 public extension AccountDeleter {
     /// Convenience initializer for creating an `AccountDeleter` with a default reauthenticator.
@@ -30,7 +29,6 @@ public extension AccountDeleter {
         self.init(delegate: delegate, reauthenticator: reauthenticator, debugEnabled: debugEnabled)
     }
 }
-
 
 // MARK: - Delete Account
 public extension AccountDeleter {
@@ -52,7 +50,6 @@ public extension AccountDeleter {
         }
     }
 }
-
 
 // MARK: - Private Methods
 private extension AccountDeleter {

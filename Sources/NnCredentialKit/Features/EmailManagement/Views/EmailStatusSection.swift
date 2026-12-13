@@ -104,7 +104,6 @@ public struct EmailStatusSection: View {
     }
 }
 
-
 // MARK: - Subviews
 private extension EmailStatusSection {
     func statusRow(_ status: EmailAccountStatus) -> some View {
@@ -120,7 +119,6 @@ private extension EmailStatusSection {
         .accessibilityElement(children: .combine)
     }
 }
-
 
 // MARK: - Presentations
 private extension EmailStatusSection {
@@ -196,7 +194,6 @@ private extension EmailStatusSection {
         }
     }
 }
-
 
 #if DEBUG
 // MARK: - Preview

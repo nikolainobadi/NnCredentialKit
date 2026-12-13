@@ -7,7 +7,6 @@ public enum CredentialType: Sendable {
     case emailPassword(email: String, password: String)
 }
 
-
 // MARK: - Helpers
 extension CredentialType {
     /// Initializes the enum with an optional Apple credential.

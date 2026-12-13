@@ -38,7 +38,6 @@ struct NonceFactoryTests {
     }
 }
 
-
 // MARK: - SHA256 Hashing
 extension NonceFactoryTests {
     @Test

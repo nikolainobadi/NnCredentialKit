@@ -98,7 +98,6 @@ struct CredentialManagerTests {
     }
 }
 
-
 // MARK: - SUT
 private extension CredentialManagerTests {
     func makeSUT(
@@ -118,7 +117,6 @@ private extension CredentialManagerTests {
         return CredentialManager(alertHandler: alerts, socialCredentialProvider: provider)
     }
 }
-
 
 // MARK: - Helpers
 private extension CredentialManagerTests {
@@ -146,7 +144,6 @@ private extension CredentialManagerTests {
         .init(linkedEmail: email, type: type)
     }
 }
-
 
 // MARK: - Mocks
 private extension CredentialManagerTests {

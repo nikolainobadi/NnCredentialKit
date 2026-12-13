@@ -65,7 +65,6 @@ public struct AccountLinkSection<LinkButton: View>: View {
     }
 }
 
-
 #if DEBUG
 // MARK: - Preview
 #Preview {

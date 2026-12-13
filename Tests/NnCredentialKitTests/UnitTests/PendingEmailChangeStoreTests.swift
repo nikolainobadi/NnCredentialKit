@@ -89,7 +89,6 @@ struct PendingEmailChangeStoreTests {
     }
 }
 
-
 // MARK: - Helpers
 private extension PendingEmailChangeStoreTests {
     func makeDate() -> Date {
@@ -100,7 +99,6 @@ private extension PendingEmailChangeStoreTests {
         return "\(prefix).pendingEmailChange"
     }
 }
-
 
 // MARK: - SUT
 private extension PendingEmailChangeStoreTests {
