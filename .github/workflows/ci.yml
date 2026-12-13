@@ -6,8 +6,7 @@ on:
       - main
 
 jobs:
-  test-ios:
-    name: Build and Test (iOS Simulator)
+  build:
     runs-on: xcode-27
 
     steps:
