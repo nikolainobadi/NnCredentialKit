@@ -1,4 +1,5 @@
 import Testing
+import Observation
 @testable import NnCredentialKit
 
 @MainActor
@@ -137,6 +138,27 @@ struct AccountLinkViewModelTests {
 }
 
 
+// MARK: - Observation Tests
+extension AccountLinkViewModelTests {
+    @Test
+    func `Notifies observers when providers are reloaded`() {
+        let provider = makeAuthProvider(.emailPassword, email: "tester@gmail.com")
+        let sut = makeSUT(providers: [provider]).sut
+        let observer = ChangeObserver()
+
+        sut.providers = []
+        withObservationTracking {
+            _ = sut.providers
+        } onChange: {
+            observer.recordChange()
+        }
+        sut.loadProviders()
+
+        #expect(observer.didChange)
+    }
+}
+
+
 // MARK: - Button Display Tests
 extension AccountLinkViewModelTests {
     @Test
@@ -209,6 +231,14 @@ private extension AccountLinkViewModelTests {
 
 // MARK: - Mocks
 private extension AccountLinkViewModelTests {
+    final class ChangeObserver: @unchecked Sendable {
+        private(set) var didChange = false
+
+        func recordChange() {
+            didChange = true
+        }
+    }
+
     final class MockCredentialProvider: CredentialTypeProvider {
         private let throwError: Bool
         private let credentialType: CredentialType?

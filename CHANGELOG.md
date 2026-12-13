@@ -1,6 +1,9 @@
 # Changelog
 
 ## [Unreleased]
+### Changed
+- Raised minimum platform requirement to iOS 17 (breaking)
+- `AccountLinkViewModel` now uses the Observation framework (`@Observable`) instead of `ObservableObject`; own it with `@State` instead of `@StateObject`, and pass it with `let` or `@Bindable` instead of `@ObservedObject` (breaking)
 
 ## [3.3.2] - 2026-11-28
 ### Changed

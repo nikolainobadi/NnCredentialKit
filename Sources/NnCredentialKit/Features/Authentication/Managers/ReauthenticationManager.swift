@@ -1,6 +1,5 @@
 import Foundation
 
-/// A manager responsible for handling reauthentication flows.
 @MainActor
 final class ReauthenticationManager {
     private let debugEnabled: Bool
@@ -22,9 +21,6 @@ final class ReauthenticationManager {
 
 // MARK: - Reauthenticator
 extension ReauthenticationManager: Reauthenticator {
-    /// Starts the reauthentication process and performs an action upon successful reauthentication.
-    /// - Parameter actionAfterReauth: The action to perform after reauthentication.
-    /// - Throws: An error if reauthentication or the subsequent action fails.
     func start(actionAfterReauth: @escaping () async throws -> Void) async throws {
         let linkedProviders = delegate.loadLinkedProviders().filter({ $0.isLinked })
 
@@ -49,8 +45,6 @@ extension ReauthenticationManager: Reauthenticator {
 
 // MARK: - Private Methods
 private extension ReauthenticationManager {
-    /// Prints a message to the console when debug logging is enabled.
-    /// - Parameter message: The message to print.
     func log(_ message: String) {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }

@@ -1,6 +1,5 @@
 import AuthenticationServices
 
-/// An extension to `CredentialManager` that provides convenience initializers.
 extension CredentialManager {
     /// Initializes the manager with default dependencies for handling Apple Sign-In.
     /// - Parameters:

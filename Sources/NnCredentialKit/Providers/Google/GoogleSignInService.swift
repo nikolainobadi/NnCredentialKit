@@ -22,8 +22,7 @@ public extension GoogleSignInService {
 }
 
 public extension GoogleSignInService {
-    /// Initiates the Google Sign-In process.
-    /// - Returns: A `GoogleCredentialInfo` object if sign-in is successful, or `nil` if the user cancels.
+    /// Returns `nil` if the user cancels.
     func signIn() async throws -> GoogleCredentialInfo? {
         log("Starting Google Sign-In")
         guard let result = try await client.signIn() else {
@@ -51,8 +50,6 @@ private extension GoogleSignInService {
         return .init(email: result.email, displayName: displayName, tokenId: idTokenString, accessTokenId: result.accessTokenString)
     }
 
-    /// Prints a message to the console when debug logging is enabled.
-    /// - Parameter message: The message to print.
     func log(_ message: String) {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }

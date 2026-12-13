@@ -1,6 +1,5 @@
 import AuthenticationServices
 
-/// An extension to `AccountLinkViewModel` that provides convenience initializers.
 public extension AccountLinkViewModel {
     /// Initializes the view model with a delegate and Apple sign-in scopes.
     /// - Parameters:

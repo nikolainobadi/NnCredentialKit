@@ -1,11 +1,10 @@
 import Foundation
 
-/// A structure representing an authentication provider and its associated credentials.
+/// An authentication provider and the email linked to it, if any.
 public struct AuthProvider: Hashable, Sendable {
-    /// The email address linked to this provider.
+    /// Empty when the provider is not linked.
     public let linkedEmail: String
     
-    /// The type of the authentication provider.
     public let type: AuthProviderType
     
     /// Initializes the structure with the given email and provider type.
@@ -21,12 +20,10 @@ public struct AuthProvider: Hashable, Sendable {
 
 // MARK: - Helpers
 extension AuthProvider {
-    /// A Boolean value indicating whether this provider is linked (i.e., has an associated email).
     var isLinked: Bool {
         return !linkedEmail.isEmpty
     }
     
-    /// The name of the provider, based on its type.
     var name: String {
         switch type {
         case .apple: 
@@ -41,7 +38,6 @@ extension AuthProvider {
 
 
 // MARK: - Dependencies
-/// An enum representing the types of authentication providers supported by the system.
 public enum AuthProviderType: String, CaseIterable, Sendable {
     case apple, google, emailPassword
 }

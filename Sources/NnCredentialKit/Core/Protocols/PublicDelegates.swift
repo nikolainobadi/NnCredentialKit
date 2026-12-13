@@ -1,36 +1,22 @@
-/// A protocol defining the required methods for deleting an account.
+/// Deletes the user's account; return `.reauthRequired` to trigger reauthentication and a retry.
 public protocol DeleteAccountDelegate: ReauthenticationDelegate {
-    /// Deletes the user's account.
-    /// - Returns: The result of the account deletion operation.
     func deleteAccount() async -> AccountCredentialResult
 }
 
-/// A protocol defining the required methods for handling reauthentication.
+/// Supplies linked providers and performs reauthentication.
 public protocol ReauthenticationDelegate: Sendable {
-    /// Loads the providers currently linked to the user's account.
-    /// - Returns: An array of linked `AuthProvider` objects.
     func loadLinkedProviders() -> [AuthProvider]
     
-    /// Reauthenticates the user with a specified credential type.
-    /// - Parameter credentialType: The credential type to use for reauthentication.
-    /// - Throws: An error if reauthentication fails.
     func reauthenticate(with credientialType: CredentialType) async throws
 }
 
-/// A protocol defining the required methods for handling account link operations.
+/// Links and unlinks providers; return `.reauthRequired` to trigger reauthentication and a retry.
 public protocol AccountLinkDelegate: ReauthenticationDelegate {
-    /// Loads the providers supported by the application.
-    /// - Returns: An array of supported `AuthProvider` objects.
+    /// All providers the app supports; unlinked ones have an empty `linkedEmail`.
     func loadSupportedProviders() -> [AuthProvider]
     
-    /// Links the user's account to a specified provider.
-    /// - Parameter type: The credential type to use for linking.
-    /// - Returns: The result of the account link operation.
     func linkProvider(with type: CredentialType) async -> AccountCredentialResult
     
-    /// Unlinks the user's account from a specified provider.
-    /// - Parameter type: The type of the provider to unlink.
-    /// - Returns: The result of the account unlink operation.
     func unlinkProvider(_ type: AuthProviderType) async -> AccountCredentialResult
 }
 

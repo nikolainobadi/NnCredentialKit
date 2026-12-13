@@ -1,9 +1,6 @@
 import UIKit
 
-/// Extension for UIApplication to provide additional utility methods.
 internal extension UIApplication {
-    /// Retrieves the top-most view controller in the current window hierarchy.
-    /// - Returns: The top-most `UIViewController` if available.
     func getTopViewController() -> UIViewController? {
         var topController = connectedScenes
             .filter { $0.activationState == .foregroundActive }

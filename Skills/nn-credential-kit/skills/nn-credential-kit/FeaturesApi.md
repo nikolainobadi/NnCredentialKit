@@ -10,7 +10,8 @@ Observable view model managing account provider linking/unlinking with automatic
 
 ```swift
 @MainActor
-public final class AccountLinkViewModel: ObservableObject
+@Observable
+public final class AccountLinkViewModel
 ```
 
 ### Initialization
@@ -23,7 +24,7 @@ public final class AccountLinkViewModel: ObservableObject
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `providers` | `[AuthProvider]` | Published array of all providers with their linked status |
+| `providers` | `[AuthProvider]` | Observable array of all providers with their linked status |
 | `preventUnlinkingLastProvider` | `Bool` | When true, hides the unlink button for the last linked provider |
 
 ### Methods
@@ -56,7 +57,7 @@ viewModel.loadProviders()
 ### Custom UI Example
 
 ```swift
-@StateObject private var viewModel = AccountLinkViewModel(
+@State private var viewModel = AccountLinkViewModel(
     delegate: myDelegate,
     appleSignInScopes: [.email, .fullName],
     preventUnlinkingLastProvider: true
@@ -76,6 +77,8 @@ var body: some View {
     .onAppear { viewModel.loadProviders() }
 }
 ```
+
+`AccountLinkViewModel` uses the Observation framework. Own it with `@State`, not `@StateObject`. When passing it to a child view, use a plain `let` (or `@Bindable` if the child needs bindings), not `@ObservedObject`.
 
 ### Default Mismatch Warning
 

@@ -2,14 +2,15 @@ import SwiftUI
 import AuthenticationServices
 import NnCredentialKitAccessibility
 
-/// A view that displays a section for managing account link/unlink operations.
+/// A section listing providers with link/unlink buttons.
 public struct AccountLinkSection<LinkButton: View>: View {
-    @StateObject private var viewModel: AccountLinkViewModel
+    // `State(initialValue:)` builds a view model on every parent re-render and keeps only the first,
+    // so `AccountLinkViewModel`, `CredentialManager`, and `ReauthenticationManager` initializers must stay side-effect free.
+    @State private var viewModel: AccountLinkViewModel
 
-    /// The configuration for customizing the colors in the section.
     let config: AccountLinkSectionColorsConfig
 
-    /// Generic view meant for a Button that can handle async throws methods
+    /// Builds each provider's button; the delegate runs the async link/unlink action.
     let linkButton: (AccountLinkButtonDelegate) -> LinkButton
 
     /// Initializes the section with the specified configuration, delegate, and Apple sign-in scopes.
@@ -19,10 +20,19 @@ public struct AccountLinkSection<LinkButton: View>: View {
     ///   - appleSignInScopes: The scopes to request during Apple Sign-In.
     ///   - preventUnlinkingLastProvider: When true, hides the link button if the provider is the only one linked. Defaults to true.
     ///   - debugEnabled: When `true`, prints account link details to the console. Nothing is printed when `false` (default).
-    public init(config: AccountLinkSectionColorsConfig, delegate: AccountLinkDelegate, appleSignInScopes: [ASAuthorization.Scope], preventUnlinkingLastProvider: Bool = true, debugEnabled: Bool = false, @ViewBuilder linkButton: @escaping (AccountLinkButtonDelegate) -> LinkButton) {
+    public init(
+        config: AccountLinkSectionColorsConfig,
+        delegate: AccountLinkDelegate,
+        appleSignInScopes: [ASAuthorization.Scope],
+        preventUnlinkingLastProvider: Bool = true,
+        debugEnabled: Bool = false,
+        @ViewBuilder linkButton: @escaping (AccountLinkButtonDelegate) -> LinkButton
+    ) {
         self.config = config
         self.linkButton = linkButton
-        self._viewModel = .init(wrappedValue: .init(delegate: delegate, appleSignInScopes: appleSignInScopes, preventUnlinkingLastProvider: preventUnlinkingLastProvider, debugEnabled: debugEnabled))
+        self._viewModel = .init(
+            initialValue: AccountLinkViewModel(delegate: delegate, appleSignInScopes: appleSignInScopes, preventUnlinkingLastProvider: preventUnlinkingLastProvider, debugEnabled: debugEnabled)
+        )
     }
     
     public var body: some View {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// A class responsible for managing credentials for various authentication providers.
+/// Collects credentials from the user via alerts or social sign-in.
 @MainActor
 final class CredentialManager {
     private let debugEnabled: Bool
@@ -22,9 +22,6 @@ final class CredentialManager {
 
 // MARK: - CredentialTypeProvider
 extension CredentialManager: CredentialTypeProvider {
-    /// Loads the credential for a specific authentication provider type.
-    /// - Parameter type: The type of the authentication provider.
-    /// - Returns: The loaded `CredentialType` or `nil` if the operation fails.
     func loadCredential(_ type: AuthProviderType) async throws -> CredentialType? {
         log("Loading credential for \(type) provider")
         switch type {
@@ -38,9 +35,6 @@ extension CredentialManager: CredentialTypeProvider {
 
 // MARK: - CredentialReauthenticationProvider
 extension CredentialManager: CredentialReauthenticationProvider {
-    /// Loads the credential for reauthentication with linked providers.
-    /// - Parameter linkedProviders: The list of linked authentication providers.
-    /// - Returns: The loaded `CredentialType` or `nil` if the operation fails.
     func loadReauthCredential(linkedProviders: [AuthProvider]) async throws -> CredentialType? {
         log("Loading reauthentication credential (\(linkedProviders.count) linked provider(s))")
         guard let selectedProvider = try await selectProvider(from: linkedProviders) else {
@@ -60,21 +54,14 @@ extension CredentialManager: CredentialReauthenticationProvider {
 
 // MARK: - Private Methods
 private extension CredentialManager {
-    /// Loads the Apple credential for authentication.
-    /// - Returns: The loaded `AppleCredentialInfo` or `nil` if the operation fails.
     func loadAppleCredential() async throws -> AppleCredentialInfo? {
         try await socialCredentialProvider.loadAppleCredential()
     }
     
-    /// Loads the Google credential for authentication.
-    /// - Returns: The loaded `GoogleCredentialInfo` or `nil` if the operation fails.
     func loadGoogleCredential() async throws -> GoogleCredentialInfo? {
         try await socialCredentialProvider.loadGoogleCredential()
     }
     
-    /// Prompts the user to select a provider from a list of linked providers.
-    /// - Parameter linkedProviders: The list of linked providers.
-    /// - Returns: The selected `AuthProvider` or `nil` if the operation fails.
     func selectProvider(from linkedProviders: [AuthProvider]) async throws -> AuthProvider? {
         if linkedProviders.isEmpty {
             log("No linked providers available for reauthentication")
@@ -87,9 +74,6 @@ private extension CredentialManager {
         }
     }
     
-    /// Loads the credential for reauthenticating an email/password account.
-    /// - Parameter email: The email address associated with the account.
-    /// - Returns: The loaded `CredentialType` or `nil` if the operation fails.
     func loadEmailReauthenticationCredential(_ email: String) async -> CredentialType? {
         guard let password = await alertHandler.loadPassword("Please enter the password for the email: \(email)") else {
             log("Password entry canceled")
@@ -98,8 +82,6 @@ private extension CredentialManager {
         return .emailPassword(email: email, password: password)
     }
 
-    /// Loads the credential for signing up with an email and password.
-    /// - Returns: The loaded `CredentialType` or `nil` if the operation fails.
     func loadNewEmailSignUpCredential() async throws -> CredentialType? {
         guard let info = await alertHandler.loadEmailSignUpInfo() else {
             log("Email sign-up canceled")
@@ -112,8 +94,6 @@ private extension CredentialManager {
         return .emailPassword(email: info.email, password: info.password)
     }
 
-    /// Prints a message to the console when debug logging is enabled.
-    /// - Parameter message: The message to print.
     func log(_ message: String) {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }

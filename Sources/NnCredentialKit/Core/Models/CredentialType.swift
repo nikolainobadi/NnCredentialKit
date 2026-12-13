@@ -1,6 +1,6 @@
 import Foundation
 
-/// An enum representing the different types of credentials used for authentication.
+/// A credential for the delegate to use for linking or reauthentication.
 public enum CredentialType: Sendable {
     case apple(AppleCredentialInfo)
     case google(GoogleCredentialInfo)

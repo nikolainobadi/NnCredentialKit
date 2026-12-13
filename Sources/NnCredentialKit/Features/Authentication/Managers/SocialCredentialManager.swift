@@ -1,7 +1,7 @@
 import UIKit
 import AuthenticationServices
 
-/// A manager responsible for loading social credentials (Apple, Google).
+/// Loads Apple and Google credentials.
 @MainActor
 public final class SocialCredentialManager {
     private let debugEnabled: Bool
@@ -20,14 +20,12 @@ public final class SocialCredentialManager {
 
 // MARK: - SocialCredentialProvider
 extension SocialCredentialManager: SocialCredentialProvider {
-    /// Loads the Apple credential for authentication.
-    /// - Returns: The loaded `AppleCredentialInfo` or `nil` if the operation fails.
+    /// Returns `nil` if the user cancels.
     public func loadAppleCredential() async throws -> AppleCredentialInfo? {
         return try await AppleSignInService(debugEnabled: debugEnabled).createAppleTokenInfo(requestedScopes: appleSignInScopes)
     }
 
-    /// Loads the Google credential for authentication.
-    /// - Returns: The loaded `GoogleCredentialInfo` or `nil` if the operation fails.
+    /// Returns `nil` if the user cancels.
     public func loadGoogleCredential() async throws -> GoogleCredentialInfo? {
         let viewController = UIApplication.shared.getTopViewController()
         let client = DefaultGoogleSignInClient(viewController: viewController)

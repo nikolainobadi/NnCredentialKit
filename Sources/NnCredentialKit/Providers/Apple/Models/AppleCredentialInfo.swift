@@ -1,15 +1,14 @@
-/// A structure representing the credentials obtained from Apple Sign-In.
+/// Credentials returned by Apple Sign-In.
 public struct AppleCredentialInfo: Sendable {
-    /// A nonce used to verify the identity token.
+    /// The raw nonce whose hash was sent with the request; needed to verify the identity token.
     public let nonce: String
     
-    /// The user's email address, if available.
+    /// Apple only provides this on the first sign-in.
     public let email: String?
     
-    /// The user's display name, if available.
+    /// Apple only provides this on the first sign-in.
     public let displayName: String?
     
-    /// The ID token string obtained from Apple Sign-In.
     public let idTokenString: String
     
     /// Initializes the structure with the given parameters.
