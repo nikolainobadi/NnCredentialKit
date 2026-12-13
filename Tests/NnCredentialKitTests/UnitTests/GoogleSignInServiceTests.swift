@@ -92,7 +92,6 @@ struct GoogleSignInServiceTests {
     }
 }
 
-
 // MARK: - SUT
 private extension GoogleSignInServiceTests {
     func makeSUT(clientResult: GoogleSignInResult?, clientError: (any Error)? = nil) -> GoogleSignInService {
@@ -102,14 +101,12 @@ private extension GoogleSignInServiceTests {
     }
 }
 
-
 // MARK: - Helpers
 private extension GoogleSignInServiceTests {
     func makeSignInResult(idTokenString: String? = "id-token", accessTokenString: String = "access-token", email: String? = "test@gmail.com", givenName: String? = "Test", familyName: String? = "User") -> GoogleSignInResult {
         return .init(idTokenString: idTokenString, accessTokenString: accessTokenString, email: email, givenName: givenName, familyName: familyName)
     }
 }
-
 
 // MARK: - Mocks
 private extension GoogleSignInServiceTests {

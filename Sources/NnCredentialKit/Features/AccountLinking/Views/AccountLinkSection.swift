@@ -19,19 +19,21 @@ public struct AccountLinkSection<LinkButton: View>: View {
     ///   - delegate: The delegate responsible for handling account link actions.
     ///   - appleSignInScopes: The scopes to request during Apple Sign-In.
     ///   - preventUnlinkingLastProvider: When true, hides the link button if the provider is the only one linked. Defaults to true.
+    ///   - emailSuggestion: Returns a corrected address for a likely typo in the email entered when linking email/password, or `nil` to accept it as typed. Defaults to `nil` (no check).
     ///   - debugEnabled: When `true`, prints account link details to the console. Nothing is printed when `false` (default).
     public init(
         config: AccountLinkSectionColorsConfig,
         delegate: AccountLinkDelegate,
         appleSignInScopes: [ASAuthorization.Scope],
         preventUnlinkingLastProvider: Bool = true,
+        emailSuggestion: (@Sendable (String) -> String?)? = nil,
         debugEnabled: Bool = false,
         @ViewBuilder linkButton: @escaping (AccountLinkButtonDelegate) -> LinkButton
     ) {
         self.config = config
         self.linkButton = linkButton
         self._viewModel = .init(
-            initialValue: AccountLinkViewModel(delegate: delegate, appleSignInScopes: appleSignInScopes, preventUnlinkingLastProvider: preventUnlinkingLastProvider, debugEnabled: debugEnabled)
+            initialValue: AccountLinkViewModel(delegate: delegate, appleSignInScopes: appleSignInScopes, preventUnlinkingLastProvider: preventUnlinkingLastProvider, emailSuggestion: emailSuggestion, debugEnabled: debugEnabled)
         )
     }
     
@@ -64,7 +66,6 @@ public struct AccountLinkSection<LinkButton: View>: View {
         }
     }
 }
-
 
 #if DEBUG
 // MARK: - Preview

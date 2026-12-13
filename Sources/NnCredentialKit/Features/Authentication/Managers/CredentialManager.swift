@@ -6,19 +6,21 @@ final class CredentialManager {
     private let debugEnabled: Bool
     private let alertHandler: CredentialAlerts
     private let socialCredentialProvider: SocialCredentialProvider
+    private let emailSuggestion: (@Sendable (String) -> String?)?
 
     /// Initializes the manager with the specified alert handler and social credential provider.
     /// - Parameters:
     ///   - alertHandler: The handler responsible for displaying alerts.
     ///   - socialCredentialProvider: The provider responsible for loading social credentials.
+    ///   - emailSuggestion: Returns a corrected address for a likely typo in a new sign-up email, or `nil` to accept it as typed. Defaults to `nil` (no check).
     ///   - debugEnabled: When `true`, prints credential workflow details to the console. Nothing is printed when `false` (default).
-    init(alertHandler: CredentialAlerts, socialCredentialProvider: SocialCredentialProvider, debugEnabled: Bool = false) {
+    init(alertHandler: CredentialAlerts, socialCredentialProvider: SocialCredentialProvider, emailSuggestion: (@Sendable (String) -> String?)? = nil, debugEnabled: Bool = false) {
         self.alertHandler = alertHandler
         self.debugEnabled = debugEnabled
+        self.emailSuggestion = emailSuggestion
         self.socialCredentialProvider = socialCredentialProvider
     }
 }
-
 
 // MARK: - CredentialTypeProvider
 extension CredentialManager: CredentialTypeProvider {
@@ -31,7 +33,6 @@ extension CredentialManager: CredentialTypeProvider {
         }
     }
 }
-
 
 // MARK: - CredentialReauthenticationProvider
 extension CredentialManager: CredentialReauthenticationProvider {
@@ -50,7 +51,6 @@ extension CredentialManager: CredentialReauthenticationProvider {
         }
     }
 }
-
 
 // MARK: - Private Methods
 private extension CredentialManager {
@@ -91,7 +91,20 @@ private extension CredentialManager {
             log("Email sign-up passwords do not match")
             throw CredentialError.passwordsMustMatch
         }
-        return .emailPassword(email: info.email, password: info.password)
+
+        let email = await resolveSuggestedEmail(info.email)
+
+        return .emailPassword(email: email, password: info.password)
+    }
+
+    /// Asks the user to choose between the typed email and a suggested correction, when one differs beyond letter case.
+    func resolveSuggestedEmail(_ typedEmail: String) async -> String {
+        guard let suggestion = emailSuggestion?(typedEmail), suggestion.lowercased() != typedEmail.lowercased() else {
+            return typedEmail
+        }
+
+        log("Offering email suggestion for new sign-up email")
+        return await alertHandler.loadEmailSuggestionChoice(typedEmail: typedEmail, suggestion: suggestion)
     }
 
     func log(_ message: String) {
@@ -99,12 +112,13 @@ private extension CredentialManager {
     }
 }
 
-
 // MARK: - Dependencies
 @MainActor
 protocol CredentialAlerts {
     func loadEmailSignUpInfo() async -> EmailSignUpInfo?
     func loadPassword(_ message: String) async -> String?
+    /// Returns the email the user chose: `suggestion` or `typedEmail`.
+    func loadEmailSuggestionChoice(typedEmail: String, suggestion: String) async -> String
     func showReauthenticationAlert(providers: [AuthProvider], completion: @escaping (AuthProvider?) -> Void)
 }
 

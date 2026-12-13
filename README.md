@@ -1,9 +1,8 @@
 # NnCredentialKit
 
-
 ![Unit Tests](https://github.com/nikolainobadi/NnCredentialKit/actions/workflows/ci.yml/badge.svg)
 ![Swift](https://badgen.net/badge/swift/6.0%2B/purple)
-![Platform](https://badgen.net/badge/platform/iOS%2016+/blue)
+![Platform](https://badgen.net/badge/platform/iOS%2017+/blue)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 NnCredentialKit is a comprehensive Swift package designed to handle user authentication workflows, including email/password sign-up, social login ([Apple Sign-In](https://developer.apple.com/documentation/authenticationservices), [Google Sign-In](https://developers.google.com/identity/sign-in/ios)), and account linking. This package streamlines the process of managing credentials, reauthentication, and account deletion.
@@ -15,6 +14,7 @@ NnCredentialKit is a comprehensive Swift package designed to handle user authent
 - [Usage](#usage)
   - [Social Sign-In](#social-sign-in)
   - [Account Linking](#account-linking)
+  - [Email Management](#email-management)
   - [Firebase Integration Notes](#firebase-integration-notes)
   - [Debug Logging](#debug-logging)
 - [Dependencies](#dependencies)
@@ -23,6 +23,7 @@ NnCredentialKit is a comprehensive Swift package designed to handle user authent
 
 ## Features
 
+- **Email Management**: Show the sign-in email's verification status, send verification emails, and change the sign-in email, with an "email sent" screen that points users to their Spam folder.
 - **Account Link Section**: Easily integrate account linking for various providers, with customizable colors and accessibility support.
 - **Credential Management**: Load and manage credentials for Apple, Google, and email/password logins.
 - **Reauthentication Workflow**: Handle reauthentication for sensitive actions using custom alerts.
@@ -143,6 +144,71 @@ By default, `preventUnlinkingLastProvider` is set to `true`, which prevents user
 
 Set `preventUnlinkingLastProvider: false` to allow users to unlink their last provider (not recommended for most use cases).
 
+#### Email Typo Suggestions
+
+Pass `emailSuggestion:` to `AccountLinkSection` (or `AccountLinkViewModel`) to catch typos in the email a user enters when linking email/password. When the closure returns an address that differs from the typed one, a "Did you mean …?" alert offers to use it or keep the email as typed. The password the user entered carries through either way.
+
+```swift
+AccountLinkSection(
+    config: .init(),
+    delegate: accountLinkDelegate,
+    appleSignInScopes: [.email],
+    emailSuggestion: { NnEmailTypoChecker().suggestion(for: $0) }
+) { delegate in
+    // link button
+}
+```
+
+### Email Management
+
+`EmailStatusSection` shows the sign-in email with a Verified/Not verified badge, a Verify button, and a Change button. Change opens `ChangeEmailView`, which asks for the new email and the current password. The kit reauthenticates with that password through your delegate's `reauthenticate(with:)`, then calls `changeEmail(to:)`. After an email is sent, `EmailSentView` (pushed inside the change-email sheet, or in its own sheet after Verify) tells the user where it went, suggests checking Spam, shows a sample of the email, and offers Open Mail and Resend. Set `showsOpenMailButton: false` on `EmailManagementConfig` to hide Open Mail.
+
+```swift
+import NnCredentialKit
+
+struct SettingsView: View {
+    var body: some View {
+        List {
+            EmailStatusSection(
+                delegate: YourEmailAccountDelegate(),
+                sampleInfo: .init(
+                    senderName: "MyApp",
+                    senderAddress: "noreply@myapp.firebaseapp.com",
+                    verification: .init(subject: "Verify your email for MyApp", previewText: "Follow this link to verify your email address.", buttonText: "Verify email"),
+                    emailChange: .init(subject: "Verify your new email for MyApp", previewText: "Follow this link to verify your new email address.", buttonText: "Verify new email")
+                )
+            )
+        }
+    }
+}
+```
+
+Your delegate conforms to `EmailAccountDelegate`:
+
+```swift
+func loadEmailAccountStatus() async throws -> EmailAccountStatus? {
+    guard let user = Auth.auth().currentUser, let email = user.email,
+          user.providerData.contains(where: { $0.providerID == EmailAuthProviderID }) else {
+        return nil
+    }
+
+    try await user.reload() // picks up verification done in Mail
+    return .init(email: email, isVerified: Auth.auth().currentUser?.isEmailVerified ?? false)
+}
+
+func sendEmailVerification() async -> AccountCredentialResult {
+    return await handleAuthOperation { try await Auth.auth().currentUser?.sendEmailVerification() }
+}
+
+func changeEmail(to newEmail: String) async -> AccountCredentialResult {
+    return await handleAuthOperation { try await Auth.auth().currentUser?.sendEmailVerification(beforeUpdatingEmail: newEmail) }
+}
+```
+
+Once the user taps the change link, Firebase revokes their session. Your app detects the sign-out and can explain it with `PendingEmailChangeStore().consume()`, which returns the new address saved by the kit (within 72 hours) and clears it.
+
+To offer typo corrections ("Did you mean gmail.com?"), pass `emailSuggestion:`, for example NnLoginUI's `NnEmailTypoChecker().suggestion(for:)`.
+
 ### Firebase Integration Notes
 
 When using **Firebase Authentication**, it's common for operations like updating sensitive user information (email, password, or account linking) to fail if the user’s sign-in session is considered too old. Firebase throws an error with the `.requiresRecentLogin` code in these cases.
@@ -153,6 +219,7 @@ This ensures smooth Firebase integration, especially for:
 
 - Linking additional sign-in providers
 - Deleting user accounts
+- Sending email verification and changing the sign-in email
 - Updating sensitive credentials
 
 #### Detecting `.requiresRecentLogin` Errors

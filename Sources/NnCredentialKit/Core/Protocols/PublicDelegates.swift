@@ -20,7 +20,6 @@ public protocol AccountLinkDelegate: ReauthenticationDelegate {
     func unlinkProvider(_ type: AuthProviderType) async -> AccountCredentialResult
 }
 
-
 // MARK: - AccountLinkButtonDelegate
 public struct AccountLinkButtonDelegate: Sendable {
     private let provider: AuthProvider
@@ -41,4 +40,17 @@ public extension AccountLinkButtonDelegate {
     func linkAction() async throws -> AccountLinkActionResult {
         try await onLinkAction(provider)
     }
+}
+
+/// Loads email status, sends verification, and changes the sign-in email; return `.reauthRequired` to trigger reauthentication and a retry.
+public protocol EmailAccountDelegate: ReauthenticationDelegate {
+    /// Returns `nil` when the account has no email/password provider.
+    /// Refresh the user first (Firebase `reload()`), or `isVerified` stays stale after the user verifies in Mail.
+    func loadEmailAccountStatus() async throws -> EmailAccountStatus?
+
+    func sendEmailVerification() async -> AccountCredentialResult
+
+    /// Sends a verify-before-update link to `newEmail`.
+    /// The kit has already called `reauthenticate(with: .emailPassword(...))` with the user's current password.
+    func changeEmail(to newEmail: String) async -> AccountCredentialResult
 }

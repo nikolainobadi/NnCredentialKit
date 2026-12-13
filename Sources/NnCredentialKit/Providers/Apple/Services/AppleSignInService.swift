@@ -30,7 +30,6 @@ public final class AppleSignInService: NSObject {
     }
 }
 
-
 // MARK: - Actions
 public extension AppleSignInService {
     func createAppleTokenInfo(requestedScopes: [ASAuthorization.Scope]? = [.email, .fullName]) async throws -> AppleCredentialInfo? {
@@ -70,7 +69,6 @@ public extension AppleSignInService {
     }
 }
 
-
 // MARK: - Private Methods
 private extension AppleSignInService {
     func log(_ message: String) {
@@ -78,11 +76,9 @@ private extension AppleSignInService {
     }
 }
 
-
 // MARK: - Deprecated
 @available(*, deprecated, renamed: "AppleSignInService", message: "Use AppleSignInService instead")
 public typealias AppleSignInCoordinator = AppleSignInService
-
 
 // MARK: - Dependencies
 protocol NonceProvider: Sendable {

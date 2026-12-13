@@ -4,7 +4,6 @@ final class DefaultAppleAuthSession: NSObject {
     private var completion: ((Result<AppleAuthRawCredential, Error>) -> Void)?
 }
 
-
 // MARK: - AppleAuthSession
 extension DefaultAppleAuthSession: AppleAuthSession {
     func start(scopes: [ASAuthorization.Scope]?, nonce: String, completion: @escaping (Result<AppleAuthRawCredential, Error>) -> Void) {
@@ -19,7 +18,6 @@ extension DefaultAppleAuthSession: AppleAuthSession {
     }
 }
 
-
 // MARK: - ASAuthorizationControllerPresentationContextProviding
 extension DefaultAppleAuthSession: ASAuthorizationControllerPresentationContextProviding {
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
@@ -30,7 +28,6 @@ extension DefaultAppleAuthSession: ASAuthorizationControllerPresentationContextP
         return window
     }
 }
-
 
 // MARK: - ASAuthorizationControllerDelegate
 extension DefaultAppleAuthSession: ASAuthorizationControllerDelegate {

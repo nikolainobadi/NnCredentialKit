@@ -69,7 +69,6 @@ struct AppleSignInServiceTests {
     }
 }
 
-
 // MARK: - SUT
 private extension AppleSignInServiceTests {
     func makeSUT(nonce: String = "n", result: Result<AppleAuthRawCredential, any Error> = .failure(Self.makeCanceledNSError())) -> (sut: AppleSignInService, session: MockSession) {
@@ -81,7 +80,6 @@ private extension AppleSignInServiceTests {
     }
 }
 
-
 // MARK: - Helpers
 private extension AppleSignInServiceTests {
     func makeRawCredential(email: String? = nil, firstName: String? = nil, lastName: String? = nil, idTokenData: Data? = nil) -> AppleAuthRawCredential {
@@ -92,7 +90,6 @@ private extension AppleSignInServiceTests {
         NSError(domain: ASAuthorizationError.errorDomain, code: ASAuthorizationError.canceled.rawValue)
     }
 }
-
 
 // MARK: - Mocks
 private extension AppleSignInServiceTests {

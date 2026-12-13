@@ -12,7 +12,6 @@ final class StubResultStore {
     }
 }
 
-
 // MARK: - Action
 extension StubResultStore {
     func getResult() -> AccountCredentialResult {

@@ -18,7 +18,6 @@ final class ReauthenticationManager {
     }
 }
 
-
 // MARK: - Reauthenticator
 extension ReauthenticationManager: Reauthenticator {
     func start(actionAfterReauth: @escaping () async throws -> Void) async throws {
@@ -41,7 +40,6 @@ extension ReauthenticationManager: Reauthenticator {
         try await actionAfterReauth()
     }
 }
-
 
 // MARK: - Private Methods
 private extension ReauthenticationManager {

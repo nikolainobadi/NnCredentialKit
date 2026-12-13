@@ -33,7 +33,6 @@ public final class AccountLinkViewModel {
     }
 }
 
-
 // MARK: - Actions
 public extension AccountLinkViewModel {
     func loadProviders() {
@@ -68,7 +67,6 @@ public extension AccountLinkViewModel {
         return result
     }
 }
-
 
 // MARK: - Private Methods
 private extension AccountLinkViewModel {

@@ -8,7 +8,6 @@ final class CredentialAlertHandler {
     }
 }
 
-
 // MARK: - Alerts
 extension CredentialAlertHandler: CredentialAlerts {
     /// Returns `nil` if the user cancels.
@@ -26,6 +25,20 @@ extension CredentialAlertHandler: CredentialAlerts {
             showPasswordAlert(message) { password in
                 continuation.resume(returning: password)
             }
+        }
+    }
+
+    /// Asks whether to use a suggested correction for the typed email. Returns the chosen email.
+    func loadEmailSuggestionChoice(typedEmail: String, suggestion: String) async -> String {
+        return await withCheckedContinuation { continuation in
+            let alertController = UIAlertController(title: "Check Your Email", message: "Did you mean \(suggestion)?", preferredStyle: .alert)
+            alertController.addAction(UIAlertAction(title: "Use Suggestion", style: .default) { _ in
+                continuation.resume(returning: suggestion)
+            })
+            alertController.addAction(UIAlertAction(title: "Keep as Typed", style: .cancel) { _ in
+                continuation.resume(returning: typedEmail)
+            })
+            alertController.presentOnTopVC()
         }
     }
 
@@ -56,7 +69,6 @@ extension CredentialAlertHandler: CredentialAlerts {
         alertController.presentOnTopVC()
     }
 }
-
 
 // MARK: - Private Methods
 private extension CredentialAlertHandler {
@@ -105,7 +117,6 @@ private extension CredentialAlertHandler {
         alertController.presentOnTopVC()
     }
 }
-
 
 // MARK: - Extension Dependencies
 fileprivate extension UITextField {

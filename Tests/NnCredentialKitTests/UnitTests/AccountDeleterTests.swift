@@ -33,7 +33,6 @@ struct AccountDeleterTests {
     }
 }
 
-
 // MARK: - SUT
 private extension AccountDeleterTests {
     func makeSUT(firstResult: AccountCredentialResult = .success, secondResult: AccountCredentialResult = .success, throwReauthError: Bool = false) -> AccountDeleter {
@@ -43,7 +42,6 @@ private extension AccountDeleterTests {
         return AccountDeleter(delegate: delegate, reauthenticator: auth)
     }
 }
-
 
 // MARK: - Mocks
 private extension AccountDeleterTests {
