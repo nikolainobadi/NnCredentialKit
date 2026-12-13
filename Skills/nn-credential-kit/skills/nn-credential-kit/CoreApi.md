@@ -219,8 +219,9 @@ public protocol AccountLinkDelegate: ReauthenticationDelegate
 | `ReauthenticationDelegate` | — | `loadLinkedProviders()`, `reauthenticate(with:)` |
 | `AccountLinkDelegate` | `ReauthenticationDelegate` | `loadSupportedProviders()`, `linkProvider(with:)`, `unlinkProvider(_:)` |
 | `DeleteAccountDelegate` | `ReauthenticationDelegate` | `deleteAccount()` |
+| `EmailAccountDelegate` | `ReauthenticationDelegate` | `loadEmailAccountStatus()`, `sendEmailVerification()`, `changeEmail(to:)` (see `EmailManagementApi.md`) |
 
-All three protocols require `Sendable` conformance. A single Firebase manager class can conform to all three since `AccountLinkDelegate` and `DeleteAccountDelegate` share the `ReauthenticationDelegate` base.
+All four protocols require `Sendable` conformance. A single Firebase manager class can conform to all of them since `AccountLinkDelegate`, `DeleteAccountDelegate`, and `EmailAccountDelegate` share the `ReauthenticationDelegate` base.
 
 ---
 
@@ -292,6 +293,7 @@ public enum CredentialKitAccessibilityId: String
 | `confirmField` | `"signUpConfirmField"` | Confirm password field in sign-up flow |
 | `accountLinkButton` | `"accountLinkButton"` | Account link/unlink button |
 | `reauthPasswordField` | `"reauthPasswordField"` | Password field in reauthentication alert |
+| `emailStatusLabel` … `emailSentOpenMailButton` | Same as case name | 12 email management IDs; see `EmailManagementApi.md` |
 
 ---
 

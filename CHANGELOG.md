@@ -1,6 +1,13 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- Email management: `EmailAccountDelegate`, `EmailAccountStatus`, `EmailChangeError`, and `EmailAccountViewModel` to load the sign-in email's verification status, send verification emails, and change the sign-in email (verify-before-update); the kit reauthenticates with the user's current password through `reauthenticate(with:)` and retries at most once on `.reauthRequired`
+- `EmailStatusSection`, `ChangeEmailView` (with password show/hide), and `EmailSentView` (spam tip, sample email from `EmailSampleInfo`, Open Mail, and Resend with a cooldown), styled through `EmailManagementConfig`
+- `PendingEmailChangeStore` to remember a requested email change so apps can explain the sign-out after the user taps the link
+- Optional `emailSuggestion` closure for typo suggestions in the email change form
+- Accessibility identifiers for the email management views
+
 ### Changed
 - Raised minimum platform requirement to iOS 17 (breaking)
 - `AccountLinkViewModel` now uses the Observation framework (`@Observable`) instead of `ObservableObject`; own it with `@State` instead of `@StateObject`, and pass it with `let` or `@Bindable` instead of `@ObservedObject` (breaking)
