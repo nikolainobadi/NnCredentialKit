@@ -4,7 +4,9 @@ import NnCredentialKitAccessibility
 
 /// A view that displays a section for managing account link/unlink operations.
 public struct AccountLinkSection<LinkButton: View>: View {
-    @StateObject private var viewModel: AccountLinkViewModel
+    // `State(initialValue:)` builds a view model on every parent re-render and keeps only the first,
+    // so `AccountLinkViewModel`, `CredentialManager`, and `ReauthenticationManager` initializers must stay side-effect free.
+    @State private var viewModel: AccountLinkViewModel
 
     /// The configuration for customizing the colors in the section.
     let config: AccountLinkSectionColorsConfig
@@ -22,7 +24,7 @@ public struct AccountLinkSection<LinkButton: View>: View {
     public init(config: AccountLinkSectionColorsConfig, delegate: AccountLinkDelegate, appleSignInScopes: [ASAuthorization.Scope], preventUnlinkingLastProvider: Bool = true, debugEnabled: Bool = false, @ViewBuilder linkButton: @escaping (AccountLinkButtonDelegate) -> LinkButton) {
         self.config = config
         self.linkButton = linkButton
-        self._viewModel = .init(wrappedValue: .init(delegate: delegate, appleSignInScopes: appleSignInScopes, preventUnlinkingLastProvider: preventUnlinkingLastProvider, debugEnabled: debugEnabled))
+        self._viewModel = State(initialValue: AccountLinkViewModel(delegate: delegate, appleSignInScopes: appleSignInScopes, preventUnlinkingLastProvider: preventUnlinkingLastProvider, debugEnabled: debugEnabled))
     }
     
     public var body: some View {

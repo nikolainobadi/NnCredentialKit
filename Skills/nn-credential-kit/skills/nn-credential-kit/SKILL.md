@@ -9,7 +9,7 @@ user-invocable: true
 Comprehensive authentication workflows for iOS apps — email/password sign-up, Apple Sign-In, Google Sign-In, account linking, reauthentication, and account deletion with Firebase integration.
 
 **Dependency:** `https://github.com/nikolainobadi/NnCredentialKit.git` (from: `3.3.0`)
-**Platforms:** iOS 16+ | **Swift:** 6.0
+**Platforms:** iOS 17+ | **Swift:** 6.0
 
 ## Context Files
 

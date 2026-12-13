@@ -1,10 +1,12 @@
 import Foundation
+import Observation
 
 /// A view model responsible for managing account link/unlink actions.
 @MainActor
-public final class AccountLinkViewModel: ObservableObject {
+@Observable
+public final class AccountLinkViewModel {
     /// The list of providers currently available for linking/unlinking.
-    @Published public var providers: [AuthProvider]
+    public var providers: [AuthProvider]
 
     /// When true, prevents displaying the link button if the provider is the only one linked to the account.
     public let preventUnlinkingLastProvider: Bool
