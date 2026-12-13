@@ -9,6 +9,7 @@
 - Optional `emailSuggestion` parameter on `AccountLinkSection` and `AccountLinkViewModel` that offers a "Did you mean …?" correction when linking email/password, keeping the typed password
 - Accessibility identifiers for the email management views
 - Optional `background` on `EmailManagementConfig` to fill `ChangeEmailView` and `EmailSentView` with a color or gradient
+- Optional `showsOpenMailButton` on `EmailManagementConfig` (default `true`) to hide Open Mail on `EmailSentView`
 
 ### Changed
 - Raised minimum platform requirement to iOS 17 (breaking)

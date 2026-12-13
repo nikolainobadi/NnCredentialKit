@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Confirms an email was sent: where it went, a spam tip, a sample of the email, Open Mail, and Resend.
+/// Confirms an email was sent: where it went, a spam tip, a sample of the email, Open Mail (unless `config` hides it), and Resend.
 ///
 /// Place it inside a `NavigationStack`; Done calls `finishEmailSent()`. The back button is hidden because the email is already sent.
 public struct EmailSentView: View {
@@ -16,7 +16,7 @@ public struct EmailSentView: View {
     ///   - kind: Which email was sent.
     ///   - viewModel: Handles Resend and Done.
     ///   - sampleInfo: What the app's emails look like. The sample card is hidden when `nil`.
-    ///   - config: The colors for the view.
+    ///   - config: The colors for the view, and whether it shows Open Mail.
     public init(kind: EmailSentKind, viewModel: EmailAccountViewModel, sampleInfo: EmailSampleInfo? = nil, config: EmailManagementConfig = .init()) {
         self.kind = kind
         self.config = config
@@ -149,16 +149,18 @@ private extension EmailSentView {
 
     var actions: some View {
         VStack(spacing: 12) {
-            Button {
-                if let url = URL(string: "message://") {
-                    openURL(url)
+            if config.showsOpenMailButton {
+                Button {
+                    if let url = URL(string: "message://") {
+                        openURL(url)
+                    }
+                } label: {
+                    Text("Open Mail")
+                        .frame(maxWidth: .infinity)
                 }
-            } label: {
-                Text("Open Mail")
-                    .frame(maxWidth: .infinity)
+                .buttonStyle(.borderedProminent)
+                .accessId(.emailSentOpenMailButton)
             }
-            .buttonStyle(.borderedProminent)
-            .accessId(.emailSentOpenMailButton)
 
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let secondsLeft = viewModel.secondsUntilResend(at: context.date)

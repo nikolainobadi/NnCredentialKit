@@ -161,7 +161,7 @@ AccountLinkSection(
 
 ### Email Management
 
-`EmailStatusSection` shows the sign-in email with a Verified/Not verified badge, a Verify button, and a Change button. Change opens `ChangeEmailView`, which asks for the new email and the current password. The kit reauthenticates with that password through your delegate's `reauthenticate(with:)`, then calls `changeEmail(to:)`. After an email is sent, `EmailSentView` (pushed inside the change-email sheet, or in its own sheet after Verify) tells the user where it went, suggests checking Spam, shows a sample of the email, and offers Open Mail and Resend.
+`EmailStatusSection` shows the sign-in email with a Verified/Not verified badge, a Verify button, and a Change button. Change opens `ChangeEmailView`, which asks for the new email and the current password. The kit reauthenticates with that password through your delegate's `reauthenticate(with:)`, then calls `changeEmail(to:)`. After an email is sent, `EmailSentView` (pushed inside the change-email sheet, or in its own sheet after Verify) tells the user where it went, suggests checking Spam, shows a sample of the email, and offers Open Mail and Resend. Set `showsOpenMailButton: false` on `EmailManagementConfig` to hide Open Mail.
 
 ```swift
 import NnCredentialKit
