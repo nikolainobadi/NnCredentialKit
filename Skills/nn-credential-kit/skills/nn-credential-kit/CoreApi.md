@@ -117,10 +117,9 @@ func deleteAccount() async -> AccountCredentialResult {
 
 ### Internal Flow
 
-When a delegate method returns `.reauthRequired`, the calling manager (`AccountDeleter` or `AccountLinkViewModel`) automatically:
-1. Invokes `ReauthenticationManager.start` to present credential selection UI
-2. Reauthenticates the user with the selected provider
-3. Recursively retries the original operation
+When a delegate method returns `.reauthRequired`, the workflow prompts for a linked credential, reauthenticates the user, and retries the operation.
+
+`AccountDeleter` and `AccountLinkViewModel` handle repeated requests recursively. `EmailAccountViewModel` retries verification, email change, and resend operations once. See `EmailManagementApi.md` for initial email-change password reauthentication.
 
 ---
 
@@ -299,8 +298,8 @@ public enum CredentialKitAccessibilityId: String
 
 ## Best Practices
 
-- **Implement a single Firebase manager** — One class can conform to `AccountLinkDelegate` and `DeleteAccountDelegate` since both extend `ReauthenticationDelegate`. Share the `loadLinkedProviders()` and `reauthenticate(with:)` implementations.
+- **Implement a single Firebase manager** — One class can conform to `AccountLinkDelegate`, `DeleteAccountDelegate`, and `EmailAccountDelegate`. Share the `loadLinkedProviders()` and `reauthenticate(with:)` implementations.
 - **Map Firebase errors correctly** — Convert `AuthErrorCode.requiresRecentLogin` to `.reauthRequired` in your delegate methods. The package automatically handles reauthentication and retries the original operation.
 - **Linked state is email-based** — An `AuthProvider` with an empty `linkedEmail` is considered unlinked. Ensure your `loadLinkedProviders()` and `loadSupportedProviders()` return empty strings for unlinked providers, not nil-coalesced placeholder values.
-- **`loadSupportedProviders()` must be safe to call anytime** — `AccountLinkViewModel` calls it after every link action, including user cancellation. Avoid side effects in this method.
+- **`loadSupportedProviders()` must be safe to call repeatedly** — `AccountLinkViewModel` calls it after actions that return `.success` or `.canceled`. Avoid side effects in this method.
 - **Cancellation semantics differ by context** — In linking flows, user cancellation returns `.canceled` (not an error). In reauthentication flows, cancellation throws `CredentialError.cancelled`. Handle both paths in your error handling.

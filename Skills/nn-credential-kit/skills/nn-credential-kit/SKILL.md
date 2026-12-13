@@ -8,7 +8,7 @@ user-invocable: true
 
 Comprehensive authentication workflows for iOS apps — email/password sign-up, Apple Sign-In, Google Sign-In, account linking, reauthentication, account deletion, and email verification/change with Firebase integration.
 
-**Dependency:** `https://github.com/nikolainobadi/NnCredentialKit.git` (from: `3.3.0`)
+**Dependency:** `https://github.com/nikolainobadi/NnCredentialKit.git` (from: `4.0.0`)
 **Platforms:** iOS 17+ | **Swift:** 6.0
 
 ## Context Files
@@ -22,13 +22,13 @@ Comprehensive authentication workflows for iOS apps — email/password sign-up, 
 
 ## Quick Reference
 
-- **Delegate protocols** — Implement `AccountLinkDelegate`, `DeleteAccountDelegate`, or `ReauthenticationDelegate` to integrate with Firebase Auth
+- **Delegate protocols** — Implement `AccountLinkDelegate`, `DeleteAccountDelegate`, or `EmailAccountDelegate` for the workflow you need. All three share `ReauthenticationDelegate`.
 - **Account linking UI** — Use `AccountLinkSection` (SwiftUI view) or `AccountLinkViewModel` for custom UI
 - **Email management** — Use `EmailStatusSection` (or `EmailAccountViewModel` with `ChangeEmailView`/`EmailSentView`) with an `EmailAccountDelegate`
 - **Account deletion** — Use `AccountDeleter(delegate:)` for deletion with automatic reauthentication
 - **Social sign-in** — `AppleSignInService` and `GoogleSignInService` provide standalone sign-in flows
-- **Reauthentication** — Automatic handling: `.reauthRequired` results trigger credential selection UI and retry
-- **Debug logging** — Pass `debugEnabled: true` to any entry point to print `[NnCredentialKit]` workflow details (never logs credentials)
+- **Reauthentication** — Workflows prompt for a linked credential on `.reauthRequired`. Email operations retry once, and an initial change-email submission first reauthenticates with the current password.
+- **Debug logging** — Pass `debugEnabled: true` to a workflow initializer that accepts it to print `[NnCredentialKit]` details. Keep sensitive values out of delegate error descriptions because those descriptions can appear in the console.
 
 ## Examples
 
@@ -61,6 +61,6 @@ Context: Need Apple or Google credentials for custom auth flow
 Context: Settings screen should show whether the email is verified and let users change it
 -> Load EmailManagementApi.md
 -> Conform to EmailAccountDelegate (reload() before reading isEmailVerified)
--> Add EmailStatusSection with EmailSampleInfo matching the app's email templates
--> On the revoked session after the change, sign out and consume PendingEmailChangeStore
+-> Add EmailStatusSection. To show a sample card, pass EmailSampleInfo matching the app's email templates.
+-> Let the app handle session revocation after confirmation. Use PendingEmailChangeStore to retrieve the requested address if needed.
 ```

@@ -52,37 +52,63 @@ viewModel.loadProviders()
 - On link: fetches credential via `CredentialManager`, then calls `delegate.linkProvider(with:)`. Returns `.canceled` if user dismisses credential UI
 - On unlink: guards that at least 2 providers are linked (throws `CredentialError.cannotUnlinkOnlyProvider` if not), then calls `delegate.unlinkProvider(_:)`
 - On `.reauthRequired`: reauthenticates and retries with the **same credential** (no re-fetch)
-- `loadProviders()` is called unconditionally after every action, including cancellation
+- The view model reloads providers after `.success` or `.canceled`. A thrown error exits before the refresh.
 
 ### Custom UI Example
 
 ```swift
-@State private var viewModel = AccountLinkViewModel(
-    delegate: myDelegate,
-    appleSignInScopes: [.email, .fullName],
-    preventUnlinkingLastProvider: true
-)
+import AuthenticationServices
+import NnCredentialKit
+import SwiftUI
 
-var body: some View {
-    List(viewModel.providers, id: \.self) { provider in
-        HStack {
-            Text(provider.type.rawValue)
-            if viewModel.shouldShowButton(for: provider) {
-                Button(provider.isLinked ? "Unlink" : "Link") {
-                    Task { try await viewModel.linkAction(provider) }
+@MainActor
+struct SignInMethodsView: View {
+    @State private var viewModel: AccountLinkViewModel
+    @State private var errorMessage: String?
+
+    init(delegate: AccountLinkDelegate) {
+        _viewModel = State(initialValue: AccountLinkViewModel(
+            delegate: delegate,
+            appleSignInScopes: [.email, .fullName],
+            preventUnlinkingLastProvider: true
+        ))
+    }
+
+    var body: some View {
+        List {
+            ForEach(viewModel.providers, id: \.type) { provider in
+                HStack {
+                    Text(provider.type.rawValue)
+                    if viewModel.shouldShowButton(for: provider) {
+                        Button(provider.linkedEmail.isEmpty ? "Link" : "Unlink") {
+                            Task {
+                                do {
+                                    try await viewModel.linkAction(provider)
+                                    errorMessage = nil
+                                } catch CredentialError.cancelled {
+                                    errorMessage = nil
+                                } catch {
+                                    errorMessage = error.localizedDescription
+                                }
+                            }
+                        }
+                    }
                 }
             }
+            if let errorMessage {
+                Text(errorMessage)
+            }
         }
+        .onAppear { viewModel.loadProviders() }
     }
-    .onAppear { viewModel.loadProviders() }
 }
 ```
 
-`AccountLinkViewModel` uses the Observation framework. Own it with `@State`, not `@StateObject`. When passing it to a child view, use a plain `let` (or `@Bindable` if the child needs bindings), not `@ObservedObject`.
+`AccountLinkViewModel` uses the Observation framework. Own it with `@State`. Pass it to a child view with a plain `let` or use `@Bindable` when the child needs bindings.
 
 ### Default Mismatch Warning
 
-`AccountLinkSection.init` defaults `preventUnlinkingLastProvider` to `true`, but `AccountLinkViewModel.init` defaults to `false`. When using the ViewModel directly without the view, the unlink button is always visible by default.
+`AccountLinkSection.init` defaults `preventUnlinkingLastProvider` to `true`. The view model defaults to `false`. Pass `true` explicitly to hide the last provider's unlink button in custom UI. An attempt to unlink the last provider throws `CredentialError.cannotUnlinkOnlyProvider` with either setting.
 
 ---
 
@@ -231,7 +257,7 @@ AccountDeleter.deleteAccount() / AccountLinkViewModel.linkAction()
 
 ## Debug Logging
 
-Every public entry point accepts `debugEnabled: Bool = false`. When `true`, workflow details print to the console prefixed with `[NnCredentialKit]`, and the flag is threaded automatically through all internally-constructed components (`CredentialManager`, `ReauthenticationManager`, `SocialCredentialManager`, and the Apple/Google services).
+The workflow initializers below accept `debugEnabled: Bool = false`. When `true`, workflow details print to the console prefixed with `[NnCredentialKit]`, and the flag is passed through to the components they create.
 
 ```swift
 AccountLinkSection(config: .init(), delegate: delegate, appleSignInScopes: [.email], debugEnabled: true) { ... }
@@ -239,14 +265,14 @@ AccountDeleter(delegate: delegate, debugEnabled: true)
 SocialCredentialManager(appleSignInScopes: [.email], debugEnabled: true)
 ```
 
-Log messages cover workflow steps, cancellations, and failures only — passwords, tokens, nonces, and email addresses are never logged.
+Log messages cover workflow steps, cancellations, and failures. Keep sensitive values out of delegate error descriptions because those descriptions can appear in the console.
 
 ---
 
 ## Best Practices
 
 - **Use `AccountLinkSection` for standard UI** — It wires up `AccountLinkViewModel` internally. Use the ViewModel directly only when building fully custom UI.
-- **Set `preventUnlinkingLastProvider: true`** — Prevents users from unlinking their only auth provider, which would lock them out. `AccountLinkSection` defaults this to `true`; the ViewModel defaults to `false`.
+- **Set `preventUnlinkingLastProvider: true` in custom UI** — Use `shouldShowButton(for:)` to hide the unlink button for the only linked provider. `AccountLinkSection` does this by default.
 - **Handle errors from `linkAction`** — While `.canceled` is a normal return value, thrown errors (network failures, `CredentialError.cannotUnlinkOnlyProvider`) need UI treatment.
 - **`AccountDeleter` is one-shot** — Create a new instance for each deletion attempt. The convenience init is sufficient for most cases.
 - **Reauthentication retries with same credential** — After reauthentication, the linking flow retries with the originally-fetched credential (no re-fetch). If the credential expires quickly, this is safe because reauthentication just established a fresh session.

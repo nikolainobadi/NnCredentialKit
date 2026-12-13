@@ -16,43 +16,56 @@ public protocol EmailAccountDelegate: ReauthenticationDelegate
 
 | Method | Returns | Description |
 |--------|---------|-------------|
-| `loadEmailAccountStatus() async throws` | `EmailAccountStatus?` | The sign-in email and whether it is verified; `nil` when the account has no email/password provider. **Refresh the user first** (Firebase `reload()`), or `isVerified` stays stale |
+| `loadEmailAccountStatus() async throws` | `EmailAccountStatus?` | Refresh the user first (Firebase `reload()`), then read the sign-in email and whether it is verified. Return `nil` when the account has no email/password provider |
 | `sendEmailVerification() async` | `AccountCredentialResult` | Sends a verification email to the current address |
-| `changeEmail(to newEmail: String) async` | `AccountCredentialResult` | Sends a verify-before-update link to `newEmail`. Takes **no password**: the kit has already called `reauthenticate(with: .emailPassword(email: currentEmail, password:))` |
+| `changeEmail(to newEmail: String) async` | `AccountCredentialResult` | Sends a verify-before-update link to `newEmail`. Before the initial send, the kit calls `reauthenticate(with:)` with the current email and password. A resend can call this method directly. Return `.reauthRequired` if recent login is needed |
 
 ### Firebase Recipe
 
+This extension uses your app's `handleAuthOperation` to map `AuthErrorCode.requiresRecentLogin` to `.reauthRequired` and other errors to `.failure`. Supply a throwing `requireCurrentUser()` helper that returns the signed-in Firebase user so a missing session produces a failure.
+
 ```swift
+import FirebaseAuth
+import NnCredentialKit
+
 extension FirebaseAuthManager: EmailAccountDelegate {
     func loadEmailAccountStatus() async throws -> EmailAccountStatus? {
-        guard let user = Auth.auth().currentUser, let email = user.email,
-              user.providerData.contains(where: { $0.providerID == EmailAuthProviderID }) else {
+        guard let user = Auth.auth().currentUser else {
             return nil
         }
 
         try await user.reload()
-        return .init(email: email, isVerified: Auth.auth().currentUser?.isEmailVerified ?? false)
+        guard let refreshedUser = Auth.auth().currentUser,
+              refreshedUser.uid == user.uid,
+              refreshedUser.providerData.contains(where: { $0.providerID == EmailAuthProviderID }),
+              let email = refreshedUser.email else {
+            return nil
+        }
+
+        return .init(email: email, isVerified: refreshedUser.isEmailVerified)
     }
 
     func sendEmailVerification() async -> AccountCredentialResult {
-        await handleAuthOperation { try await Auth.auth().currentUser?.sendEmailVerification() }
+        await handleAuthOperation {
+            let user = try self.requireCurrentUser()
+            try await user.sendEmailVerification()
+        }
     }
 
     func changeEmail(to newEmail: String) async -> AccountCredentialResult {
-        await handleAuthOperation { try await Auth.auth().currentUser?.sendEmailVerification(beforeUpdatingEmail: newEmail) }
+        await handleAuthOperation {
+            let user = try self.requireCurrentUser()
+            try await user.sendEmailVerification(beforeUpdatingEmail: newEmail)
+        }
     }
-
-    // reauthenticate(with:) must handle .emailPassword:
-    // let credential = EmailAuthProvider.credential(withEmail: email, password: password)
-    // try await Auth.auth().currentUser?.reauthenticate(with: credential)
 }
 ```
 
-`handleAuthOperation` maps `AuthErrorCode.requiresRecentLogin` to `.reauthRequired` (see `CoreApi.md`). Return displayable errors from `.failure` and from `reauthenticate(with:)` (wrong password, email already in use): the views show `localizedDescription`.
+Implement the inherited requirements in `CoreApi.md`. In `reauthenticate(with:)`, handle `.emailPassword` by creating an `EmailAuthProvider.credential(withEmail:password:)` and reauthenticating the current user. The views show `localizedDescription` for errors from your delegate.
 
 ### After the Link Is Tapped
 
-Firebase revokes the session once the user confirms the new email. The kit does **not** detect this. The app must notice the revoked session, sign out, and may call `PendingEmailChangeStore().consume()` to explain it ("Your sign-in email is now …").
+The app handles session revocation and sign-out after the user confirms the new email. Call `PendingEmailChangeStore().consume()` when handling the revoked session to retrieve the requested address. The store records a successful send, so confirm the new address through your auth layer before presenting it as the current sign-in email.
 
 ---
 
@@ -122,25 +135,25 @@ public final class EmailAccountViewModel
 | `errorMessage` | `String?` | `EmailChangeError.message` or `localizedDescription` |
 | `isSubmitting` | `Bool` | Read-only; `true` while a request runs |
 | `resendAvailableAt` | `Date?` | Read-only; end of the resend cooldown |
-| `isResendAvailable` | `Bool` | Whether the cooldown has passed |
+| `isResendAvailable` | `Bool` | `true` when no cooldown time remains. Also check that `sentEmail` is present before offering Resend |
 
 ### Methods
 
 | Method | Description |
 |--------|-------------|
 | `refreshStatus() async` | Loads the status from the delegate |
-| `sendVerification() async` | Sends a verification email; sets `sentEmail = .verification` |
+| `sendVerification() async` | Requires loaded email status. On success, sets `sentEmail` to `.verification(email:)` |
 | `startChangingEmail()` | Clears the form and sets `isShowingChangeEmail` |
 | `submitEmailChange() async` | Validates, offers a suggestion if any, reauthenticates with the password, sends the change link, saves the pending email, sets `sentEmail = .emailChange` |
 | `acceptSuggestion(_ suggestion: String) async` | Uses the suggestion and submits |
 | `keepTypedEmail() async` | Submits the typed email; that input is not prompted again |
-| `resend() async` | Re-sends the last email after the cooldown; the change resend needs no password |
+| `resend() async` | Requires `sentEmail` and an elapsed cooldown. For an email change, reuses the requested address without prompting for the form password. A `.reauthRequired` response still triggers the standard reauthentication flow |
 | `finishEmailSent()` | Clears `sentEmail`; after a change, also clears `isShowingChangeEmail` |
 | `secondsUntilResend(at: Date) -> Int` | Whole seconds left in the cooldown |
 
 ### Behavior Notes
 
-- **Errors are stored, not thrown.** Every action sets `error` on failure. `CredentialError.cancelled` (user cancelled reauthentication) is ignored.
+- **Read `error` or `errorMessage` after an action.** The view model stores failures and ignores `CredentialError.cancelled`. Set `error` to `nil` when dismissing an error in custom UI.
 - **One retry.** On `.reauthRequired` the kit reauthenticates and retries once; a second `.reauthRequired` sets `EmailChangeError.reauthenticationStillRequired`. (`AccountDeleter` and `AccountLinkViewModel` do not have this limit.)
 - **Validation order:** `noEmailAccount`, `emptyEmail`, `invalidEmail`, `sameEmail`, `emptyPassword`. The delegate is not contacted when validation fails or a suggestion is offered.
 
@@ -154,18 +167,18 @@ public struct PendingEmailChangeStore: @unchecked Sendable
 
 | API | Description |
 |-----|-------------|
-| `init(defaults: UserDefaults = .standard, maxAge: TimeInterval = 72h, keyPrefix: String = "NnCredentialKit")` | Keys are `"<prefix>.pendingEmailChange"` and `"<prefix>.pendingEmailChangeDate"` |
+| `init(defaults: UserDefaults = .standard, maxAge: TimeInterval = 60 * 60 * 72, keyPrefix: String = "NnCredentialKit")` | Defaults to 72 hours. Keys are `"<prefix>.pendingEmailChange"` and `"<prefix>.pendingEmailChangeDate"` |
 | `save(_ email: String, date: Date = .now)` | Stores the pending email, replacing any earlier one. The view model calls this |
 | `consume(now: Date = .now) -> String?` | Returns the email if saved within `maxAge`; **always clears** |
 
-Pass the same `defaults` and `keyPrefix` to the view model's store and the one the app reads from.
+If you customize the store, use the same instance or configuration when constructing the view model and consuming the pending address.
 
 ---
 
 ## Enum: EmailSentKind
 
 ```swift
-public enum EmailSentKind: Sendable, Equatable, Identifiable
+public enum EmailSentKind: Sendable, Hashable, Identifiable
 ```
 
 | Case / Property | Description |
@@ -179,7 +192,7 @@ public enum EmailSentKind: Sendable, Equatable, Identifiable
 
 ## Struct: EmailSampleInfo
 
-What the app's emails look like, for the sample card on `EmailSentView`. Must match the app's email templates.
+Supply `EmailSampleInfo` to show the sample card on `EmailSentView`. Use details that match the app's email templates. Omitting it hides the card.
 
 ```swift
 EmailSampleInfo(
@@ -204,25 +217,32 @@ Styling and display options: `tintColor` (`.accentColor`), `emailColor` (`.prima
 
 | View | Initializer | Description |
 |------|-------------|-------------|
-| `EmailStatusSection` | `init(delegate:config:sampleInfo:pendingStore:emailSuggestion:presentsSentSheet:onEmailSent:debugEnabled:)` or `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | `List` section: email, Verified/Not verified, Verify, Change. Loads when first shown, refreshes when the app becomes active, presents `ChangeEmailView` and `EmailSentView`. Shows nothing for accounts without an email provider |
+| `EmailStatusSection` | `init(delegate:config:sampleInfo:pendingStore:emailSuggestion:presentsSentSheet:onEmailSent:debugEnabled:)` or `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | Loads email status when first shown. When status is present, shows the address, verification badge, Change Email, and Verify Email for unverified addresses. Refreshes on app activation while the status row is visible |
 | `ChangeEmailView` | `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | Form with current email, new email, password with show/hide, Send Link; typo-suggestion and error alerts. Return moves from new email to password, return on password sends, and sending dismisses the keyboard. Pushes `EmailSentView` after the link is sent, so place it in a `NavigationStack` |
 | `EmailSentView` | `init(kind:viewModel:sampleInfo:config:)` | Address, spam tip, sample card, Open Mail (`message://`, hidden when `config.showsOpenMailButton` is `false`), Resend with countdown, Done; back button hidden. Needs a `NavigationStack` around it (pushed inside the change-email sheet; in its own sheet after Verify) |
 
-- Use `init(viewModel:)` on `EmailStatusSection` when the app needs to call `refreshStatus()` itself, for example after linking an email provider with `AccountLinkSection`.
+- Own the observable view model with `@State` and pass it to `EmailStatusSection(viewModel:)` when the app needs to call `refreshStatus()` itself. Refresh explicitly after linking an email provider if the section previously loaded with no email account and has no status row.
 - `presentsSentSheet: false` skips the kit's Email Sent screen (the Verify sheet and the push after an email change). Show your own from `onEmailSent`, then call `finishEmailSent()`.
-- `ChangeEmailView` used outside `EmailStatusSection`: dismiss it when `isShowingChangeEmail` becomes `false`.
+- To present `ChangeEmailView` yourself, load email status first and call `startChangingEmail()` to reset the form. Use `isShowingChangeEmail` to drive presentation and dismissal. Present `EmailSentView` using the same view model and its `sentEmail` so Resend and Done operate on the active send.
 
 ### Usage Example
 
 ```swift
-List {
-    EmailStatusSection(
-        delegate: firebaseAuthManager,
-        sampleInfo: sampleInfo,
-        emailSuggestion: { NnEmailTypoChecker().suggestion(for: $0) }
-    )
+import NnCredentialKit
+import SwiftUI
+
+struct EmailSettingsView: View {
+    let delegate: EmailAccountDelegate
+
+    var body: some View {
+        List {
+            EmailStatusSection(delegate: delegate)
+        }
+    }
 }
 ```
+
+Pass `emailSuggestion` if your app supplies a typo checker. Return a corrected address or `nil` to use the typed address.
 
 ### Accessibility IDs
 

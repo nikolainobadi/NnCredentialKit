@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NnCredentialKit is a Swift Package providing authentication workflows for iOS apps (iOS 17+): email/password sign-up, Apple Sign-In, Google Sign-In, account linking, reauthentication, and account deletion with Firebase integration. For API details, consult the `nn-credential-kit` skill in `Skills/nn-credential-kit` (see **API documentation** below); for test conventions, the `swift-unit-tests` skill is the authority.
+NnCredentialKit is a Swift Package providing authentication workflows for iOS apps (iOS 17+): email/password sign-up, Apple Sign-In, Google Sign-In, account linking, reauthentication, account deletion, email verification, and email changes with Firebase integration. For API details, consult the `nn-credential-kit` skill in `Skills/nn-credential-kit` (see **API documentation** below); for test conventions, the `swift-unit-tests` skill is the authority.
 
 ## Build & Test Policy
 
@@ -19,18 +19,29 @@ xcodebuild test -scheme NnCredentialKit-Package -destination 'platform=iOS Simul
 
 ## Firebase Integration
 
-The package detects Firebase's `.requiresRecentLogin` errors via the `.reauthRequired` result case, presents credential selection UI, and retries the original operation after reauthentication. When implementing the delegate protocols (`AccountLinkDelegate`, `ReauthenticationDelegate`, `DeleteAccountDelegate`), wrap Firebase auth operations with error handling that converts `AuthErrorCode.requiresRecentLogin` to `AccountCredentialResult.reauthRequired`.
+When implementing operations on `AccountLinkDelegate`, `DeleteAccountDelegate`, or `EmailAccountDelegate` that return `AccountCredentialResult`, map Firebase's `AuthErrorCode.requiresRecentLogin` to `.reauthRequired`. The package presents credential selection UI and retries the original operation after successful reauthentication. `ReauthenticationDelegate` supplies linked providers and performs the reauthentication.
+
+## Account Linking and Email Management
+
+`AccountLinkViewModel` and `EmailAccountViewModel` use Observation. `AccountLinkSection` and `EmailStatusSection` store their view models in `@State`. Keep the view model and manager initializers free of side effects because SwiftUI can evaluate the initial value again when the parent recreates the view. Load providers in `AccountLinkSection` on appearance and refresh email status through `EmailStatusSection`.
+
+`EmailStatusSection` uses `EmailAccountDelegate` to load the sign-in email and verification status. Return `nil` for accounts without an email/password provider. Reload the Firebase user before returning status so verification completed in Mail appears when the app becomes active.
+
+For an initial email change, the view model reauthenticates with the current email and password before calling `changeEmail(to:)` to send a verify-before-update link. Verification and change-link requests that return `.reauthRequired` get one retry after reauthentication. Resending a change link does not reuse the current password. After a successful send, the kit saves the pending address. When the app detects session revocation, `PendingEmailChangeStore.consume()` retrieves and clears the pending address, which is valid for 72 hours by default.
+
+The optional `emailSuggestion:` closure on `AccountLinkSection` and `EmailStatusSection` lets users choose a correction or keep the typed address. Both choices retain the password entered for the current submission.
 
 ## CI/CD
 
-GitHub Actions runs tests on an iPhone simulator with a pinned Xcode version (see `.github/workflows/`). Note: the test suite uses backtick raw-identifier test names, which require Swift 6.2+ to compile.
+The `build` job in `.github/workflows/ci.yml` runs tests on the iPhone 17 simulator using the `xcode-27` runner. Note: the test suite uses backtick raw-identifier test names, which require Swift 6.2+ to compile.
 
 ## API documentation lives in this repo
 
 The published `nn-credential-kit` skill — the API reference consumers install — is checked in at
 `Skills/nn-credential-kit`. It is not a copy of something maintained elsewhere; this is the source.
 It is served to Claude Code by the public `nn-swift-skills` marketplace as a `git-subdir` source
-pinned to a release tag.
+pinned to a release tag. The project enables it as `nn-credential-kit@nn-skills-marketplace` in
+`.claude/settings.json`.
 
 `Skills/nn-credential-kit/.claude-plugin/plugin.json` deliberately has **no `version` field**, and one
 must not be reintroduced. Git-based plugin sources are cached by commit sha, so a hand-typed version

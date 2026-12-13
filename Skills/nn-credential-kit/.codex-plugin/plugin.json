@@ -1,0 +1,13 @@
+{
+  "author" : {
+    "name" : "nikolainobadi"
+  },
+  "description" : "NnCredentialKit Swift API reference for iOS authentication workflows with Firebase integration",
+  "interface" : {
+    "category" : "Productivity",
+    "displayName" : "nn-credential-kit"
+  },
+  "name" : "nn-credential-kit",
+  "skills" : "./skills/",
+  "version" : "4.0.0"
+}

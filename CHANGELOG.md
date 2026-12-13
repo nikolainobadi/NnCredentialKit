@@ -1,21 +1,21 @@
 # Changelog
 
 ## [Unreleased]
+
+## [4.0.0] - 2026-12-13
 ### Added
-- Email management: `EmailAccountDelegate`, `EmailAccountStatus`, `EmailChangeError`, and `EmailAccountViewModel` to load the sign-in email's verification status, send verification emails, and change the sign-in email (verify-before-update); the kit reauthenticates with the user's current password through `reauthenticate(with:)` and retries at most once on `.reauthRequired`
-- `EmailStatusSection`, `ChangeEmailView` (with password show/hide), and `EmailSentView` (spam tip, sample email from `EmailSampleInfo`, Open Mail, and Resend with a cooldown), styled through `EmailManagementConfig`
-- `PendingEmailChangeStore` to remember a requested email change so apps can explain the sign-out after the user taps the link
-- Optional `emailSuggestion` closure for typo suggestions in the email change form
+- `EmailAccountDelegate`, `EmailAccountStatus`, `EmailChangeError`, and `EmailAccountViewModel` to load the sign-in email's verification status, send verification emails, and change the sign-in email after the user verifies the new address. The kit reauthenticates with the current password through `reauthenticate(with:)` before requesting the change link and retries an email operation at most once on `.reauthRequired`
+- `EmailStatusSection`, `ChangeEmailView` with a password visibility toggle, and `EmailSentView` with a spam tip, an optional sample from `EmailSampleInfo`, Open Mail, and Resend with a configurable cooldown that defaults to 60 seconds. Use `presentsSentSheet` and `onEmailSent` on `EmailStatusSection` to present your own confirmation
+- `PendingEmailChangeStore` remembers the requested address for 72 hours by default. Apps can call `consume()` after detecting a sign-out to explain the email change
+- Optional `emailSuggestion` closure lets users accept a typo correction or keep the address they entered in the email change form
 - Optional `emailSuggestion` parameter on `AccountLinkSection` and `AccountLinkViewModel` that offers a "Did you mean …?" correction when linking email/password, keeping the typed password
-- Accessibility identifiers for the email management views
-- Optional `background` on `EmailManagementConfig` to fill `ChangeEmailView` and `EmailSentView` with a color or gradient
-- Optional `showsOpenMailButton` on `EmailManagementConfig` (default `true`) to hide Open Mail on `EmailSentView`
-- `ChangeEmailView` keyboard flow: return on the new email field moves to the password field, return on the password field sends the link, and sending dismisses the keyboard
-- Optional `focusesNewEmailOnAppear` on `EmailManagementConfig` (default `true`) to focus the new email field when `ChangeEmailView` first appears
+- `CredentialKitAccessibilityId` identifiers for email management controls
+- `EmailManagementConfig` customizes colors and lets apps set a `background` on `ChangeEmailView` and `EmailSentView`, hide Open Mail with `showsOpenMailButton: false`, or disable initial email field focus with `focusesNewEmailOnAppear: false`
+- In `ChangeEmailView`, the keyboard's Next action moves from the new email field to the password field. Send dismisses the keyboard and submits the form
 
 ### Changed
-- Raised minimum platform requirement to iOS 17 (breaking)
-- `AccountLinkViewModel` now uses the Observation framework (`@Observable`) instead of `ObservableObject`; own it with `@State` instead of `@StateObject`, and pass it with `let` or `@Bindable` instead of `@ObservedObject` (breaking)
+- Raised the minimum deployment target to iOS 17. Update your app's deployment target before upgrading (breaking)
+- `AccountLinkViewModel` now uses Swift Observation (`@Observable`). Migrate owning views from `@StateObject` to `@State`, and use `let` or `@Bindable` for views that receive it. Use Observation to track `providers` if you previously subscribed to its `@Published` publisher (breaking)
 
 ## [3.3.2] - 2026-11-28
 ### Changed
@@ -109,7 +109,8 @@
 - Comprehensive error handling with CredentialError types
 - Alert handler for user-friendly error messages
 
-[Unreleased]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.2...HEAD
+[Unreleased]: https://github.com/nikolainobadi/NnCredentialKit/compare/4.0.0...HEAD
+[4.0.0]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.2...4.0.0
 [3.3.2]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.1...3.3.2
 [3.3.1]: https://github.com/nikolainobadi/NnCredentialKit/compare/3.3.0...3.3.1
 [3.3.0]: https://github.com/nikolainobadi/NnCredentialKit/compare/v3.2.0...v3.3.0
