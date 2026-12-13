@@ -4,12 +4,14 @@ import SwiftUI
 ///
 /// Intentionally duplicates the look of NnLoginUI's `NnLoginField` so the kit takes no UI dependency;
 /// keep the two visually in sync.
-struct SecurePasswordField: View {
+struct SecurePasswordField<Field: Hashable>: View {
     @Binding var text: String
     @State private var isShowingPassword = false
 
     let placeholder: String
     let tint: Color
+    let focus: FocusState<Field?>.Binding
+    let field: Field
 
     var body: some View {
         HStack {
@@ -23,6 +25,7 @@ struct SecurePasswordField: View {
                 }
             }
             .textContentType(.password)
+            .focused(focus, equals: field)
             .accessId(.currentPasswordField)
 
             Button {

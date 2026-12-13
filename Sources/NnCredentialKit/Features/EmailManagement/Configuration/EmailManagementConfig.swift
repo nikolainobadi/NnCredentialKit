@@ -9,6 +9,7 @@ public struct EmailManagementConfig {
     public let unverifiedColor: Color
     public let background: AnyShapeStyle?
     public let showsOpenMailButton: Bool
+    public let focusesNewEmailOnAppear: Bool
 
     /// Initializes the configuration with optional custom colors.
     /// - Parameters:
@@ -19,6 +20,7 @@ public struct EmailManagementConfig {
     ///   - unverifiedColor: The "Not verified" badge. Default is `.orange`.
     ///   - background: Fills the screens behind the change-email and email-sent content, for example a color or `AnyShapeStyle(LinearGradient(...))`. Default is `nil`, which keeps the system background.
     ///   - showsOpenMailButton: Shows the Open Mail button on the email-sent screen. Default is `true`.
+    ///   - focusesNewEmailOnAppear: Focuses the new email field (showing the keyboard) when the change-email form first appears. Default is `true`.
     public init(
         tintColor: Color = .accentColor,
         emailColor: Color = .primary,
@@ -26,7 +28,8 @@ public struct EmailManagementConfig {
         verifiedColor: Color = .green,
         unverifiedColor: Color = .orange,
         background: AnyShapeStyle? = nil,
-        showsOpenMailButton: Bool = true
+        showsOpenMailButton: Bool = true,
+        focusesNewEmailOnAppear: Bool = true
     ) {
         self.tintColor = tintColor
         self.emailColor = emailColor
@@ -35,6 +38,7 @@ public struct EmailManagementConfig {
         self.unverifiedColor = unverifiedColor
         self.background = background
         self.showsOpenMailButton = showsOpenMailButton
+        self.focusesNewEmailOnAppear = focusesNewEmailOnAppear
     }
 }
 

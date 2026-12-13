@@ -10,6 +10,8 @@
 - Accessibility identifiers for the email management views
 - Optional `background` on `EmailManagementConfig` to fill `ChangeEmailView` and `EmailSentView` with a color or gradient
 - Optional `showsOpenMailButton` on `EmailManagementConfig` (default `true`) to hide Open Mail on `EmailSentView`
+- `ChangeEmailView` keyboard flow: return on the new email field moves to the password field, return on the password field sends the link, and sending dismisses the keyboard
+- Optional `focusesNewEmailOnAppear` on `EmailManagementConfig` (default `true`) to focus the new email field when `ChangeEmailView` first appears
 
 ### Changed
 - Raised minimum platform requirement to iOS 17 (breaking)

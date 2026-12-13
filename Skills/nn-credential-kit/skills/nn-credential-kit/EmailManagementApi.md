@@ -196,7 +196,7 @@ The two templates differ in Firebase, so each has its own `Template` (`subject`,
 
 ## Struct: EmailManagementConfig
 
-Styling and display options: `tintColor` (`.accentColor`), `emailColor` (`.primary`), `secondaryTextColor` (`.secondary`), `verifiedColor` (`.green`), `unverifiedColor` (`.orange`), and `background` (`AnyShapeStyle?`, `nil`). `background` fills `ChangeEmailView` and `EmailSentView` (hiding the form's system background); pass a color or `AnyShapeStyle(LinearGradient(...))`. `nil` keeps the system background. `showsOpenMailButton` (`true`) controls the Open Mail button on `EmailSentView`.
+Styling and display options: `tintColor` (`.accentColor`), `emailColor` (`.primary`), `secondaryTextColor` (`.secondary`), `verifiedColor` (`.green`), `unverifiedColor` (`.orange`), and `background` (`AnyShapeStyle?`, `nil`). `background` fills `ChangeEmailView` and `EmailSentView` (hiding the form's system background); pass a color or `AnyShapeStyle(LinearGradient(...))`. `nil` keeps the system background. `showsOpenMailButton` (`true`) controls the Open Mail button on `EmailSentView`. `focusesNewEmailOnAppear` (`true`) focuses the new email field when `ChangeEmailView` first appears.
 
 ---
 
@@ -205,7 +205,7 @@ Styling and display options: `tintColor` (`.accentColor`), `emailColor` (`.prima
 | View | Initializer | Description |
 |------|-------------|-------------|
 | `EmailStatusSection` | `init(delegate:config:sampleInfo:pendingStore:emailSuggestion:presentsSentSheet:onEmailSent:debugEnabled:)` or `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | `List` section: email, Verified/Not verified, Verify, Change. Loads when first shown, refreshes when the app becomes active, presents `ChangeEmailView` and `EmailSentView`. Shows nothing for accounts without an email provider |
-| `ChangeEmailView` | `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | Form with current email, new email, password with show/hide, Send Link; typo-suggestion and error alerts. Pushes `EmailSentView` after the link is sent, so place it in a `NavigationStack` |
+| `ChangeEmailView` | `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | Form with current email, new email, password with show/hide, Send Link; typo-suggestion and error alerts. Return moves from new email to password, return on password sends, and sending dismisses the keyboard. Pushes `EmailSentView` after the link is sent, so place it in a `NavigationStack` |
 | `EmailSentView` | `init(kind:viewModel:sampleInfo:config:)` | Address, spam tip, sample card, Open Mail (`message://`, hidden when `config.showsOpenMailButton` is `false`), Resend with countdown, Done; back button hidden. Needs a `NavigationStack` around it (pushed inside the change-email sheet; in its own sheet after Verify) |
 
 - Use `init(viewModel:)` on `EmailStatusSection` when the app needs to call `refreshStatus()` itself, for example after linking an email provider with `AccountLinkSection`.
