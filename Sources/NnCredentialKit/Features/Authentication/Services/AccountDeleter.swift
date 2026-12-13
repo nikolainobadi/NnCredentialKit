@@ -1,4 +1,4 @@
-/// A class responsible for managing the account deletion process.
+/// Deletes the account, reauthenticating and retrying if the delegate requires it.
 @MainActor
 public final class AccountDeleter {
     private let debugEnabled: Bool
@@ -34,8 +34,6 @@ public extension AccountDeleter {
 
 // MARK: - Delete Account
 public extension AccountDeleter {
-    /// Initiates the account deletion process, with reauthentication if required.
-    /// - Throws: An error if the deletion or reauthentication fails.
     func deleteAccount() async throws {
         log("Starting account deletion")
         let result = await delegate.deleteAccount()
@@ -58,8 +56,6 @@ public extension AccountDeleter {
 
 // MARK: - Private Methods
 private extension AccountDeleter {
-    /// Prints a message to the console when debug logging is enabled.
-    /// - Parameter message: The message to print.
     func log(_ message: String) {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }

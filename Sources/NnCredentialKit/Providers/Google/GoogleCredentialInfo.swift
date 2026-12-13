@@ -1,15 +1,11 @@
-/// A structure representing the credentials obtained from Google Sign-In.
+/// Credentials returned by Google Sign-In.
 public struct GoogleCredentialInfo: Sendable {
-    /// The user's email address.
     public let email: String?
     
-    /// The ID token obtained from Google Sign-In.
     public let tokenId: String
     
-    /// The user's display name.
     public let displayName: String?
     
-    /// The access token ID obtained from Google Sign-In.
     public let accessTokenId: String
     
     /// Initializes the structure with the given parameters.

@@ -1,11 +1,8 @@
 import UIKit
 import NnCredentialKitAccessibility
 
-/// A class responsible for handling credential-related alerts.
 @MainActor
 final class CredentialAlertHandler {
-    /// Retrieves the top-most view controller in the current view hierarchy.
-    /// - Returns: The top-most `UIViewController` if available, otherwise `nil`.
     func getTopVC() -> UIViewController? {
         return UIApplication.shared.getTopViewController()
     }
@@ -14,8 +11,7 @@ final class CredentialAlertHandler {
 
 // MARK: - Alerts
 extension CredentialAlertHandler: CredentialAlerts {
-    /// Shows an alert to collect email and password information for signing up.
-    /// - Returns: The collected `EmailSignUpInfo` or `nil` if the user cancels.
+    /// Returns `nil` if the user cancels.
     func loadEmailSignUpInfo() async -> EmailSignUpInfo? {
         return await withCheckedContinuation { continuation in
             showEmailPasswordAlert("Please enter your new email and password.") { info in
@@ -24,9 +20,7 @@ extension CredentialAlertHandler: CredentialAlerts {
         }
     }
 
-    /// Shows an alert to collect a password.
-    /// - Parameter message: The message to display in the alert.
-    /// - Returns: The collected password as a `String` or `nil` if the user cancels.
+    /// Returns `nil` if the user cancels.
     func loadPassword(_ message: String) async -> String? {
         return await withCheckedContinuation { continuation in
             showPasswordAlert(message) { password in
@@ -35,12 +29,8 @@ extension CredentialAlertHandler: CredentialAlerts {
         }
     }
 
-    /// Shows a reauthentication alert for the user to reauthenticate with a specific provider.
-    /// - Parameters:
-    ///   - providers: A list of authentication providers to choose from.
-    ///   - completion: A completion handler with the selected provider or `nil` if the user cancels.
+    /// Offers one button per provider, or a single OK for one provider. Completes with `nil` on cancel.
     func showReauthenticationAlert(providers: [AuthProvider], completion: @escaping (AuthProvider?) -> Void) {
-        // Ensure that providers are not empty.
         let hasMultipleProviders = providers.count > 1
         let message = hasMultipleProviders ? "" : "This is a sensitive action. In order to proceed, you must reauthenticate your account."
         let alertController = UIAlertController(title: "Re-Authenticate", message: message, preferredStyle: .alert)
@@ -70,10 +60,7 @@ extension CredentialAlertHandler: CredentialAlerts {
 
 // MARK: - Private Methods
 private extension CredentialAlertHandler {
-    /// Shows an alert to collect a password.
-    /// - Parameters:
-    ///   - message: The message to display in the alert.
-    ///   - completion: A completion handler with the collected password or `nil` if the user cancels.
+    /// Completes with `nil` on cancel or an empty password.
     func showPasswordAlert(_ message: String, completion: @escaping (String?) -> Void) {
         let alertController = UIAlertController(title: "Re-Authenticate", message: message, preferredStyle: .alert)
         alertController.addTextField { textField in
@@ -92,10 +79,6 @@ private extension CredentialAlertHandler {
         alertController.presentOnTopVC()
     }
 
-    /// Shows an alert to collect email and password information for sign-up.
-    /// - Parameters:
-    ///   - message: The message to display in the alert.
-    ///   - completion: A completion handler with the collected `EmailSignUpInfo` or `nil` if the user cancels.
     func showEmailPasswordAlert(_ message: String, completion: @escaping (EmailSignUpInfo?) -> Void) {
         let alertController = UIAlertController(title: nil, message: message, preferredStyle: .alert)
         alertController.addTextField { textField in
@@ -126,7 +109,6 @@ private extension CredentialAlertHandler {
 
 // MARK: - Extension Dependencies
 fileprivate extension UITextField {
-    /// Configures the text field for email input.
     func configureForEmail() {
         placeholder = "Email"
         keyboardType = .emailAddress
@@ -135,10 +117,6 @@ fileprivate extension UITextField {
         accessibilityIdentifier = CredentialKitAccessibilityId.emailField.rawValue
     }
     
-    /// Configures the text field for password input.
-    /// - Parameters:
-    ///   - isConfirm: A Boolean value indicating whether the text field is for confirming a password.
-    ///   - accessId: The accessibility identifier to use.
     func configureForPassword(isConfirm: Bool, accessId: CredentialKitAccessibilityId) {
         placeholder = "\(isConfirm ? "Confirm " : "")Password"
         autocorrectionType = .no
@@ -148,10 +126,7 @@ fileprivate extension UITextField {
 }
 
 fileprivate extension UIAlertController {
-    /// Presents the alert controller on the main thread.
-    /// - Parameters:
-    ///   - animated: A Boolean value indicating whether the presentation is animated.
-    ///   - completion: A completion handler to execute after the presentation finishes.
+    /// Presents from the top-most presented view controller.
     func presentOnTopVC(animated: Bool = true, completion: (() -> Void)? = nil) {
         if var topController = UIApplication.shared.getTopViewController() {
             while let presentedViewController = topController.presentedViewController {

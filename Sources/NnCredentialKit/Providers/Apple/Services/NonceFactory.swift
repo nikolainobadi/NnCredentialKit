@@ -1,11 +1,8 @@
 import CryptoKit
 import AuthenticationServices
 
-/// A utility class for generating and hashing nonces used in authentication processes.
+/// Creates the Apple Sign-In nonce: the SHA-256 hash goes in the request, the raw value verifies the returned ID token.
 enum NonceFactory {
-    /// Hashes the given input string using SHA-256.
-    /// - Parameter input: The input string to hash.
-    /// - Returns: The hashed string.
     static func sha256(_ input: String) -> String {
         let inputData = Data(input.utf8)
         let hashedData = SHA256.hash(data: inputData)
@@ -13,9 +10,6 @@ enum NonceFactory {
         return hashString
     }
     
-    /// Generates a random nonce string of the specified length.
-    /// - Parameter length: The length of the nonce string. Default is 32.
-    /// - Returns: A random nonce string.
     static func randomNonceString(length: Int = 32) -> String {
         precondition(length > 0)
         

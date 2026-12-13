@@ -1,11 +1,9 @@
 import SwiftUI
 
-/// A configuration structure for customizing the colors of the account link section.
+/// Colors for `AccountLinkSection`.
 public struct AccountLinkSectionColorsConfig {
-    /// The color of the provider's name text.
     public let providerNameColor: Color
     
-    /// The color of the email text.
     public let emailColor: Color
     
     /// Initializes the configuration with optional custom colors.

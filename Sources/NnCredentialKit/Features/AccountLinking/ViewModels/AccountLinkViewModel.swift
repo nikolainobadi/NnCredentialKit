@@ -1,14 +1,13 @@
 import Foundation
 import Observation
 
-/// A view model responsible for managing account link/unlink actions.
+/// Drives account link/unlink actions.
 @MainActor
 @Observable
 public final class AccountLinkViewModel {
-    /// The list of providers currently available for linking/unlinking.
     public var providers: [AuthProvider]
 
-    /// When true, prevents displaying the link button if the provider is the only one linked to the account.
+    /// When true, hides the button for the only linked provider.
     public let preventUnlinkingLastProvider: Bool
 
     private let debugEnabled: Bool
@@ -37,14 +36,11 @@ public final class AccountLinkViewModel {
 
 // MARK: - Actions
 public extension AccountLinkViewModel {
-    /// Loads the supported providers for linking/unlinking.
     func loadProviders() {
         providers = delegate.loadSupportedProviders()
     }
 
-    /// Determines whether the link button should be shown for a given provider.
-    /// - Parameter provider: The provider to check.
-    /// - Returns: True if the button should be shown, false otherwise.
+    /// Returns false only for the last linked provider when `preventUnlinkingLastProvider` is set.
     func shouldShowButton(for provider: AuthProvider) -> Bool {
         guard preventUnlinkingLastProvider else { return true }
         guard provider.isLinked else { return true }
@@ -53,9 +49,7 @@ public extension AccountLinkViewModel {
         return linkedProviderCount > 1
     }
 
-    /// Handles the link/unlink action for a specific provider.
-    /// - Parameter provider: The provider to be linked or unlinked.
-    /// - Returns: The result of the link/unlink action indicating success or cancellation.
+    /// Links the provider if unlinked, otherwise unlinks it, then reloads providers.
     @discardableResult
     func linkAction(_ provider: AuthProvider) async throws -> AccountLinkActionResult {
         let result: AccountLinkActionResult
@@ -78,11 +72,6 @@ public extension AccountLinkViewModel {
 
 // MARK: - Private Methods
 private extension AccountLinkViewModel {
-    /// Links an account to a specified credential type.
-    /// - Parameters:
-    ///   - provider: The provider to be linked.
-    ///   - credentialType: The credential type to be used for linking. Optional.
-    /// - Returns: The result of the link action indicating success or cancellation.
     func linkAccount(_ provider: AuthProvider, credentialType: CredentialType? = nil) async throws -> AccountLinkActionResult {
         guard let credentialType = try await credentialProvider.loadCredential(provider.type) else {
             log("Credential loading canceled, link action aborted")
@@ -94,17 +83,12 @@ private extension AccountLinkViewModel {
         return .success
     }
     
-    /// Links an account to a specific credential.
-    /// - Parameter credentialType: The credential to be used for linking.
     func linkAccountToCredential(_ credentialType: CredentialType) async throws {
         try await handleResult(delegate.linkProvider(with: credentialType)) { [unowned self] in
             try await linkAccountToCredential(credentialType)
         }
     }
     
-    /// Unlinks an account from a specific provider.
-    /// - Parameter provider: The provider to be unlinked.
-    /// - Returns: The result of the unlink action indicating success.
     func unlinkAccount(_ provider: AuthProvider) async throws -> AccountLinkActionResult {
         guard providers.filter({ $0.isLinked }).count > 1 else {
             log("Cannot unlink the only linked provider")
@@ -118,10 +102,7 @@ private extension AccountLinkViewModel {
         return .success
     }
     
-    /// Handles the result of a credential operation, with reauthentication if required.
-    /// - Parameters:
-    ///   - result: The result of the credential operation.
-    ///   - action: The action to perform after reauthentication, if required.
+    /// On `.reauthRequired`, reauthenticates and then retries via `action`.
     func handleResult(_ result: AccountCredentialResult, actionAfterReauth action: @escaping () async throws -> Void) async throws {
         switch result {
         case .success:
@@ -135,8 +116,6 @@ private extension AccountLinkViewModel {
         }
     }
 
-    /// Prints a message to the console when debug logging is enabled.
-    /// - Parameter message: The message to print.
     func log(_ message: String) {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }

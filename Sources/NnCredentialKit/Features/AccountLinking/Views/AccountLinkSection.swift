@@ -2,16 +2,15 @@ import SwiftUI
 import AuthenticationServices
 import NnCredentialKitAccessibility
 
-/// A view that displays a section for managing account link/unlink operations.
+/// A section listing providers with link/unlink buttons.
 public struct AccountLinkSection<LinkButton: View>: View {
     // `State(initialValue:)` builds a view model on every parent re-render and keeps only the first,
     // so `AccountLinkViewModel`, `CredentialManager`, and `ReauthenticationManager` initializers must stay side-effect free.
     @State private var viewModel: AccountLinkViewModel
 
-    /// The configuration for customizing the colors in the section.
     let config: AccountLinkSectionColorsConfig
 
-    /// Generic view meant for a Button that can handle async throws methods
+    /// Builds each provider's button; the delegate runs the async link/unlink action.
     let linkButton: (AccountLinkButtonDelegate) -> LinkButton
 
     /// Initializes the section with the specified configuration, delegate, and Apple sign-in scopes.

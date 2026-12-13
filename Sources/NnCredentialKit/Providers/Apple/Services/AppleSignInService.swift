@@ -1,6 +1,5 @@
 import AuthenticationServices
 
-/// A service responsible for managing the Apple Sign-In process.
 @MainActor
 public final class AppleSignInService: NSObject {
     private let debugEnabled: Bool
@@ -74,8 +73,6 @@ public extension AppleSignInService {
 
 // MARK: - Private Methods
 private extension AppleSignInService {
-    /// Prints a message to the console when debug logging is enabled.
-    /// - Parameter message: The message to print.
     func log(_ message: String) {
         CredentialKitLogger.log(message, isEnabled: debugEnabled)
     }
@@ -83,7 +80,6 @@ private extension AppleSignInService {
 
 
 // MARK: - Deprecated
-/// - Warning: This type is deprecated. Use `AppleSignInService` instead.
 @available(*, deprecated, renamed: "AppleSignInService", message: "Use AppleSignInService instead")
 public typealias AppleSignInCoordinator = AppleSignInService
 

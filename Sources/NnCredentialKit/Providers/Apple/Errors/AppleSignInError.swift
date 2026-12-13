@@ -1,12 +1,9 @@
-/// An enum representing common errors that can occur during Apple Sign-In.
 public enum AppleSignInError: Error {
-    /// The sign-in process encountered an invalid state.
+    /// Apple returned an unexpected credential type, or no nonce was pending.
     case invalidState
     
-    /// Unable to fetch the identity token during sign-in.
     case unableToFetchIdentityToken
     
-    /// Unable to serialize the identity token.
     case unableToSerializeToken
     
     case canceled
