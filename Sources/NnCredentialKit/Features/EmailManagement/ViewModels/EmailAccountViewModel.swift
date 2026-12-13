@@ -20,7 +20,7 @@ public final class EmailAccountViewModel {
     /// Set while `ChangeEmailView` should be shown by `EmailStatusSection`.
     public var isShowingChangeEmail = false
 
-    /// Set when an email was sent; drives the "email sent" sheet.
+    /// Set when an email was sent; drives the Email Sent screen.
     public var sentEmail: EmailSentKind?
 
     /// The address a change link was last sent to.
@@ -231,7 +231,7 @@ public extension EmailAccountViewModel {
         }
     }
 
-    /// Dismisses the "email sent" sheet; after an email change it also closes the change form.
+    /// Dismisses Email Sent; after an email change it also closes the change form.
     func finishEmailSent() {
         if sentEmail?.isEmailChange == true {
             isShowingChangeEmail = false

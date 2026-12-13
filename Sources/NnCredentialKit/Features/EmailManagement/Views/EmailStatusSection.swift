@@ -17,8 +17,8 @@ public struct EmailStatusSection: View {
     /// - Parameters:
     ///   - viewModel: The view model driving the section.
     ///   - config: The colors for the section and the views it presents.
-    ///   - sampleInfo: What the app's emails look like, shown on the sent sheet.
-    ///   - presentsSentSheet: When `false`, the kit's sent sheet is not shown; use `onEmailSent` to show your own, then call `finishEmailSent()`. Defaults to `true`.
+    ///   - sampleInfo: What the app's emails look like, shown on Email Sent.
+    ///   - presentsSentSheet: When `false`, the kit's Email Sent screen is not shown; use `onEmailSent` to show your own, then call `finishEmailSent()`. Defaults to `true`.
     ///   - onEmailSent: Called after a verification email or change link is sent.
     public init(
         viewModel: EmailAccountViewModel,
@@ -38,10 +38,10 @@ public struct EmailStatusSection: View {
     /// - Parameters:
     ///   - delegate: The delegate responsible for the email operations and reauthentication.
     ///   - config: The colors for the section and the views it presents.
-    ///   - sampleInfo: What the app's emails look like, shown on the sent sheet.
+    ///   - sampleInfo: What the app's emails look like, shown on Email Sent.
     ///   - pendingStore: Remembers the requested new email. Defaults to `PendingEmailChangeStore()`.
     ///   - emailSuggestion: Returns a corrected address for a likely typo, or `nil`. Defaults to no suggestions.
-    ///   - presentsSentSheet: When `false`, the kit's sent sheet is not shown; use `onEmailSent` to show your own, then call `finishEmailSent()`. Defaults to `true`.
+    ///   - presentsSentSheet: When `false`, the kit's Email Sent screen is not shown; use `onEmailSent` to show your own, then call `finishEmailSent()`. Defaults to `true`.
     ///   - onEmailSent: Called after a verification email or change link is sent.
     ///   - debugEnabled: When `true`, prints email workflow details to the console. Nothing is printed when `false` (default).
     public init(
@@ -146,7 +146,7 @@ private extension EmailStatusSection {
                         onEmailSent?(sentEmail)
                     }
                 }
-                .sheet(isPresented: $viewModel.isShowingChangeEmail) {
+                .sheet(isPresented: $viewModel.isShowingChangeEmail, onDismiss: finishEmailChangeIfNeeded) {
                     NavigationStack {
                         ChangeEmailView(viewModel: viewModel, config: config, sampleInfo: sampleInfo, presentsSentSheet: presentsSentSheet, onEmailSent: onEmailSent)
                             .navigationTitle("Change Email")
@@ -161,13 +161,22 @@ private extension EmailStatusSection {
                     }
                 }
                 .sheet(item: verificationSheetBinding) { kind in
-                    EmailSentView(kind: kind, viewModel: viewModel, sampleInfo: sampleInfo, config: config)
+                    NavigationStack {
+                        EmailSentView(kind: kind, viewModel: viewModel, sampleInfo: sampleInfo, config: config)
+                    }
                 }
                 .alert("Something Went Wrong", isPresented: errorBinding) {
                     Button("OK", role: .cancel) { }
                 } message: {
                     Text(viewModel.errorMessage ?? "")
                 }
+        }
+
+        /// Clears a sent email change left on Email Sent when the sheet is swiped down.
+        private func finishEmailChangeIfNeeded() {
+            if viewModel.sentEmail?.isEmailChange == true {
+                viewModel.finishEmailSent()
+            }
         }
 
         private var isVerificationSheetVisible: Bool {
@@ -185,7 +194,7 @@ private extension EmailStatusSection {
             )
         }
 
-        /// `ChangeEmailView` and the sent sheet show their own errors while they are up.
+        /// `ChangeEmailView` and Email Sent show their own errors while they are up.
         private var errorBinding: Binding<Bool> {
             Binding(
                 get: { viewModel.error != nil && !viewModel.isShowingChangeEmail && !isVerificationSheetVisible },

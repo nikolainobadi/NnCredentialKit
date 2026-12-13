@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// A sheet confirming an email was sent: where it went, a spam tip, a sample of the email, Open Mail, and Resend.
+/// Confirms an email was sent: where it went, a spam tip, a sample of the email, Open Mail, and Resend.
+///
+/// Place it inside a `NavigationStack`; Done calls `finishEmailSent()`. The back button is hidden because the email is already sent.
 public struct EmailSentView: View {
     @Bindable var viewModel: EmailAccountViewModel
     @Environment(\.openURL) private var openURL
@@ -23,27 +25,27 @@ public struct EmailSentView: View {
     }
 
     public var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    header
-                    spamTip
+        ScrollView {
+            VStack(alignment: .leading, spacing: 24) {
+                header
+                spamTip
 
-                    if let sampleInfo {
-                        sampleCard(sampleInfo)
-                    }
-
-                    actions
+                if let sampleInfo {
+                    sampleCard(sampleInfo)
                 }
-                .padding()
+
+                actions
             }
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        viewModel.finishEmailSent()
-                    }
-                    .accessId(.emailSentDoneButton)
+            .padding()
+        }
+        .emailManagementBackground(config.background)
+        .navigationBarBackButtonHidden()
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") {
+                    viewModel.finishEmailSent()
                 }
+                .accessId(.emailSentDoneButton)
             }
         }
         .tint(config.tintColor)
@@ -188,16 +190,18 @@ private extension EmailSentView {
 #if DEBUG
 // MARK: - Preview
 #Preview {
-    EmailSentView(
-        kind: .emailChange(newEmail: "new@example.com"),
-        viewModel: .init(delegate: PreviewEmailAccountDelegate()),
-        sampleInfo: .init(
-            senderName: "MyApp",
-            senderAddress: "noreply@myapp.firebaseapp.com",
-            verification: .init(subject: "Verify your email for MyApp", previewText: "Follow this link to verify your email address.", buttonText: "Verify email"),
-            emailChange: .init(subject: "Verify your new email for MyApp", previewText: "Follow this link to verify your new email address.", buttonText: "Verify new email")
+    NavigationStack {
+        EmailSentView(
+            kind: .emailChange(newEmail: "new@example.com"),
+            viewModel: .init(delegate: PreviewEmailAccountDelegate()),
+            sampleInfo: .init(
+                senderName: "MyApp",
+                senderAddress: "noreply@myapp.firebaseapp.com",
+                verification: .init(subject: "Verify your email for MyApp", previewText: "Follow this link to verify your email address.", buttonText: "Verify email"),
+                emailChange: .init(subject: "Verify your new email for MyApp", previewText: "Follow this link to verify your new email address.", buttonText: "Verify new email")
+            )
         )
-    )
+    }
 }
 
 final class PreviewEmailAccountDelegate: EmailAccountDelegate, @unchecked Sendable {

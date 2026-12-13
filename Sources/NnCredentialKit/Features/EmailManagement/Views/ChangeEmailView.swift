@@ -2,9 +2,9 @@ import SwiftUI
 
 /// A form for changing the sign-in email: current email, new email, current password, and Send Link.
 ///
-/// Offers a typo suggestion when the view model has one, and presents `EmailSentView` after the link is sent
-/// unless `presentsSentSheet` is `false`. When used outside `EmailStatusSection`, watch `isShowingChangeEmail`
-/// (cleared when the sent sheet is finished) to dismiss it.
+/// Offers a typo suggestion when the view model has one, and pushes `EmailSentView` after the link is sent
+/// unless `presentsSentSheet` is `false`, so place it inside a `NavigationStack`. When used outside `EmailStatusSection`,
+/// watch `isShowingChangeEmail` (cleared when Email Sent is finished) to dismiss it.
 public struct ChangeEmailView: View {
     @Bindable var viewModel: EmailAccountViewModel
 
@@ -17,8 +17,8 @@ public struct ChangeEmailView: View {
     /// - Parameters:
     ///   - viewModel: The view model driving the form.
     ///   - config: The colors for the view.
-    ///   - sampleInfo: What the app's emails look like, shown on the sent sheet.
-    ///   - presentsSentSheet: When `false`, the kit's sent sheet is not shown; use `onEmailSent` to show your own, then call `finishEmailSent()`. Defaults to `true`.
+    ///   - sampleInfo: What the app's emails look like, shown on Email Sent.
+    ///   - presentsSentSheet: When `false`, the kit's Email Sent screen is not pushed; use `onEmailSent` to show your own, then call `finishEmailSent()`. Defaults to `true`.
     ///   - onEmailSent: Called after the change link is sent.
     public init(
         viewModel: EmailAccountViewModel,
@@ -75,6 +75,7 @@ public struct ChangeEmailView: View {
                 .accessId(.submitEmailChangeButton)
             }
         }
+        .emailManagementBackground(config.background)
         .tint(config.tintColor)
         .alert("Check Your Email", isPresented: suggestionBinding, presenting: viewModel.emailSuggestion) { suggestion in
             Button("Use Suggestion") {
@@ -98,7 +99,7 @@ public struct ChangeEmailView: View {
         } message: {
             Text(viewModel.errorMessage ?? "")
         }
-        .sheet(item: sentSheetBinding) { kind in
+        .navigationDestination(item: sentScreenBinding) { kind in
             EmailSentView(kind: kind, viewModel: viewModel, sampleInfo: sampleInfo, config: config)
         }
         .onChange(of: viewModel.sentEmail) { _, sentEmail in
@@ -111,13 +112,13 @@ public struct ChangeEmailView: View {
 
 // MARK: - Bindings
 private extension ChangeEmailView {
-    var isSentSheetVisible: Bool {
+    var isSentScreenVisible: Bool {
         return presentsSentSheet && viewModel.sentEmail?.isEmailChange == true
     }
 
-    var sentSheetBinding: Binding<EmailSentKind?> {
+    var sentScreenBinding: Binding<EmailSentKind?> {
         Binding(
-            get: { isSentSheetVisible ? viewModel.sentEmail : nil },
+            get: { isSentScreenVisible ? viewModel.sentEmail : nil },
             set: { if $0 == nil { viewModel.finishEmailSent() } }
         )
     }
@@ -129,10 +130,10 @@ private extension ChangeEmailView {
         )
     }
 
-    /// The sent sheet shows its own errors while it is up.
+    /// Email Sent shows its own errors while it is up.
     var errorBinding: Binding<Bool> {
         Binding(
-            get: { viewModel.error != nil && !isSentSheetVisible },
+            get: { viewModel.error != nil && !isSentScreenVisible },
             set: { if !$0 { viewModel.error = nil } }
         )
     }

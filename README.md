@@ -23,7 +23,7 @@ NnCredentialKit is a comprehensive Swift package designed to handle user authent
 
 ## Features
 
-- **Email Management**: Show the sign-in email's verification status, send verification emails, and change the sign-in email, with an "email sent" sheet that points users to their Spam folder.
+- **Email Management**: Show the sign-in email's verification status, send verification emails, and change the sign-in email, with an "email sent" screen that points users to their Spam folder.
 - **Account Link Section**: Easily integrate account linking for various providers, with customizable colors and accessibility support.
 - **Credential Management**: Load and manage credentials for Apple, Google, and email/password logins.
 - **Reauthentication Workflow**: Handle reauthentication for sensitive actions using custom alerts.
@@ -161,7 +161,7 @@ AccountLinkSection(
 
 ### Email Management
 
-`EmailStatusSection` shows the sign-in email with a Verified/Not verified badge, a Verify button, and a Change button. Change opens `ChangeEmailView`, which asks for the new email and the current password. The kit reauthenticates with that password through your delegate's `reauthenticate(with:)`, then calls `changeEmail(to:)`. After an email is sent, `EmailSentView` tells the user where it went, suggests checking Spam, shows a sample of the email, and offers Open Mail and Resend.
+`EmailStatusSection` shows the sign-in email with a Verified/Not verified badge, a Verify button, and a Change button. Change opens `ChangeEmailView`, which asks for the new email and the current password. The kit reauthenticates with that password through your delegate's `reauthenticate(with:)`, then calls `changeEmail(to:)`. After an email is sent, `EmailSentView` (pushed inside the change-email sheet, or in its own sheet after Verify) tells the user where it went, suggests checking Spam, shows a sample of the email, and offers Open Mail and Resend.
 
 ```swift
 import NnCredentialKit

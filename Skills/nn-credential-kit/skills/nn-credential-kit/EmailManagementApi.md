@@ -196,7 +196,7 @@ The two templates differ in Firebase, so each has its own `Template` (`subject`,
 
 ## Struct: EmailManagementConfig
 
-Colors only: `tintColor` (`.accentColor`), `emailColor` (`.primary`), `secondaryTextColor` (`.secondary`), `verifiedColor` (`.green`), `unverifiedColor` (`.orange`).
+Styling only: `tintColor` (`.accentColor`), `emailColor` (`.primary`), `secondaryTextColor` (`.secondary`), `verifiedColor` (`.green`), `unverifiedColor` (`.orange`), and `background` (`AnyShapeStyle?`, `nil`). `background` fills `ChangeEmailView` and `EmailSentView` (hiding the form's system background); pass a color or `AnyShapeStyle(LinearGradient(...))`. `nil` keeps the system background.
 
 ---
 
@@ -205,11 +205,11 @@ Colors only: `tintColor` (`.accentColor`), `emailColor` (`.primary`), `secondary
 | View | Initializer | Description |
 |------|-------------|-------------|
 | `EmailStatusSection` | `init(delegate:config:sampleInfo:pendingStore:emailSuggestion:presentsSentSheet:onEmailSent:debugEnabled:)` or `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | `List` section: email, Verified/Not verified, Verify, Change. Loads when first shown, refreshes when the app becomes active, presents `ChangeEmailView` and `EmailSentView`. Shows nothing for accounts without an email provider |
-| `ChangeEmailView` | `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | Form with current email, new email, password with show/hide, Send Link; typo-suggestion and error alerts |
-| `EmailSentView` | `init(kind:viewModel:sampleInfo:config:)` | Sheet: address, spam tip, sample card, Open Mail (`message://`), Resend with countdown, Done |
+| `ChangeEmailView` | `init(viewModel:config:sampleInfo:presentsSentSheet:onEmailSent:)` | Form with current email, new email, password with show/hide, Send Link; typo-suggestion and error alerts. Pushes `EmailSentView` after the link is sent, so place it in a `NavigationStack` |
+| `EmailSentView` | `init(kind:viewModel:sampleInfo:config:)` | Address, spam tip, sample card, Open Mail (`message://`), Resend with countdown, Done; back button hidden. Needs a `NavigationStack` around it (pushed inside the change-email sheet; in its own sheet after Verify) |
 
 - Use `init(viewModel:)` on `EmailStatusSection` when the app needs to call `refreshStatus()` itself, for example after linking an email provider with `AccountLinkSection`.
-- `presentsSentSheet: false` skips the kit's sheet. Show your own from `onEmailSent`, then call `finishEmailSent()`.
+- `presentsSentSheet: false` skips the kit's Email Sent screen (the Verify sheet and the push after an email change). Show your own from `onEmailSent`, then call `finishEmailSent()`.
 - `ChangeEmailView` used outside `EmailStatusSection`: dismiss it when `isShowingChangeEmail` becomes `false`.
 
 ### Usage Example

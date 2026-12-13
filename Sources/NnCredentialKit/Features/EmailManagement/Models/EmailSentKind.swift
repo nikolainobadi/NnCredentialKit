@@ -1,5 +1,5 @@
 /// Which email the kit just sent, and to which address.
-public enum EmailSentKind: Sendable, Equatable, Identifiable {
+public enum EmailSentKind: Sendable, Hashable, Identifiable {
     case verification(email: String)
 
     /// The user is signed out once they tap the link and must sign in with `newEmail`.
