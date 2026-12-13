@@ -18,7 +18,7 @@ public final class AccountLinkViewModel
 
 | Initializer | Description |
 |-------------|-------------|
-| `convenience init(delegate: AccountLinkDelegate, appleSignInScopes: [ASAuthorization.Scope], preventUnlinkingLastProvider: Bool = false, debugEnabled: Bool = false)` | Production initializer — creates internal `CredentialManager` and `ReauthenticationManager` |
+| `convenience init(delegate: AccountLinkDelegate, appleSignInScopes: [ASAuthorization.Scope], preventUnlinkingLastProvider: Bool = false, emailSuggestion: (@Sendable (String) -> String?)? = nil, debugEnabled: Bool = false)` | Production initializer — creates internal `CredentialManager` and `ReauthenticationManager`. `emailSuggestion` returns a corrected address for a likely typo in the email entered when linking email/password; when it differs from the typed email (ignoring case), a "Did you mean …?" alert offers **Use Suggestion** or **Keep as Typed**, and the typed password carries through either way |
 
 ### Properties
 
@@ -98,7 +98,7 @@ public struct AccountLinkSection<LinkButton: View>: View
 
 | Initializer | Description |
 |-------------|-------------|
-| `init(config: AccountLinkSectionColorsConfig, delegate: AccountLinkDelegate, appleSignInScopes: [ASAuthorization.Scope], preventUnlinkingLastProvider: Bool = true, debugEnabled: Bool = false, @ViewBuilder linkButton: @escaping (AccountLinkButtonDelegate) -> LinkButton)` | Creates the section with custom link button UI |
+| `init(config: AccountLinkSectionColorsConfig, delegate: AccountLinkDelegate, appleSignInScopes: [ASAuthorization.Scope], preventUnlinkingLastProvider: Bool = true, emailSuggestion: (@Sendable (String) -> String?)? = nil, debugEnabled: Bool = false, @ViewBuilder linkButton: @escaping (AccountLinkButtonDelegate) -> LinkButton)` | Creates the section with custom link button UI; `emailSuggestion` works as on `AccountLinkViewModel` |
 
 ### Usage Example
 

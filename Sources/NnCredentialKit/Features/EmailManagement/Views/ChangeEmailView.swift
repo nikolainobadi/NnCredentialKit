@@ -76,8 +76,8 @@ public struct ChangeEmailView: View {
             }
         }
         .tint(config.tintColor)
-        .alert("Check Your Email Address", isPresented: suggestionBinding, presenting: viewModel.emailSuggestion) { suggestion in
-            Button("Use \(suggestion)") {
+        .alert("Check Your Email", isPresented: suggestionBinding, presenting: viewModel.emailSuggestion) { suggestion in
+            Button("Use Suggestion") {
                 Task {
                     await viewModel.acceptSuggestion(suggestion)
                 }

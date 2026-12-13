@@ -6,6 +6,7 @@
 - `EmailStatusSection`, `ChangeEmailView` (with password show/hide), and `EmailSentView` (spam tip, sample email from `EmailSampleInfo`, Open Mail, and Resend with a cooldown), styled through `EmailManagementConfig`
 - `PendingEmailChangeStore` to remember a requested email change so apps can explain the sign-out after the user taps the link
 - Optional `emailSuggestion` closure for typo suggestions in the email change form
+- Optional `emailSuggestion` parameter on `AccountLinkSection` and `AccountLinkViewModel` that offers a "Did you mean …?" correction when linking email/password, keeping the typed password
 - Accessibility identifiers for the email management views
 
 ### Changed

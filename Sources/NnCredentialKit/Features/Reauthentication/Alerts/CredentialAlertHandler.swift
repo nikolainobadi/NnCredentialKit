@@ -28,6 +28,20 @@ extension CredentialAlertHandler: CredentialAlerts {
         }
     }
 
+    /// Asks whether to use a suggested correction for the typed email. Returns the chosen email.
+    func loadEmailSuggestionChoice(typedEmail: String, suggestion: String) async -> String {
+        return await withCheckedContinuation { continuation in
+            let alertController = UIAlertController(title: "Check Your Email", message: "Did you mean \(suggestion)?", preferredStyle: .alert)
+            alertController.addAction(UIAlertAction(title: "Use Suggestion", style: .default) { _ in
+                continuation.resume(returning: suggestion)
+            })
+            alertController.addAction(UIAlertAction(title: "Keep as Typed", style: .cancel) { _ in
+                continuation.resume(returning: typedEmail)
+            })
+            alertController.presentOnTopVC()
+        }
+    }
+
     /// Offers one button per provider, or a single OK for one provider. Completes with `nil` on cancel.
     func showReauthenticationAlert(providers: [AuthProvider], completion: @escaping (AuthProvider?) -> Void) {
         let hasMultipleProviders = providers.count > 1

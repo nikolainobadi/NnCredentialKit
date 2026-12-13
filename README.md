@@ -144,6 +144,21 @@ By default, `preventUnlinkingLastProvider` is set to `true`, which prevents user
 
 Set `preventUnlinkingLastProvider: false` to allow users to unlink their last provider (not recommended for most use cases).
 
+#### Email Typo Suggestions
+
+Pass `emailSuggestion:` to `AccountLinkSection` (or `AccountLinkViewModel`) to catch typos in the email a user enters when linking email/password. When the closure returns an address that differs from the typed one, a "Did you mean …?" alert offers to use it or keep the email as typed. The password the user entered carries through either way.
+
+```swift
+AccountLinkSection(
+    config: .init(),
+    delegate: accountLinkDelegate,
+    appleSignInScopes: [.email],
+    emailSuggestion: { NnEmailTypoChecker().suggestion(for: $0) }
+) { delegate in
+    // link button
+}
+```
+
 ### Email Management
 
 `EmailStatusSection` shows the sign-in email with a Verified/Not verified badge, a Verify button, and a Change button. Change opens `ChangeEmailView`, which asks for the new email and the current password. The kit reauthenticates with that password through your delegate's `reauthenticate(with:)`, then calls `changeEmail(to:)`. After an email is sent, `EmailSentView` tells the user where it went, suggests checking Spam, shows a sample of the email, and offers Open Mail and Resend.
